@@ -439,7 +439,8 @@ export class AlarmCardPanel extends HTMLElement {
       event: tr.event,
       area: tr.area === undefined || tr.area === null ? "0" : String(tr.area),
       modes: tr.modes || [],
-      service: ac.service,
+      // A notify entity is stored by Alarmo as notify.send_message on that entity: the editor shows it as target.
+      service: ac.service === "notify.send_message" ? ac.entity_id || ac.service : ac.service,
       entity_id: ac.entity_id || "",
       title: ac.data?.title || "",
       message: ac.data?.message || "",
@@ -718,11 +719,13 @@ export class AlarmCardPanel extends HTMLElement {
     if (type === "notification") {
       const service = g("service", "");
       if (!service) return null;
+      const data = { title: g("title", ""), message: g("message", "") };
+      const entity = this._notifyEntity(service);
       return {
         type,
-        name: name || `${this._t(`ev_${event}`)} → ${service.replace(/^notify\./, "")}`,
+        name: name || `${this._t(`ev_${event}`)} → ${entity ? this._name(entity) : service.replace(/^notify\./, "")}`,
         triggers: [trigger],
-        actions: [{ service, data: { title: g("title", ""), message: g("message", "") } }],
+        actions: [entity ? { service: "notify.send_message", entity_id: entity, data } : { service, data }],
       };
     }
     const entity = g("entity_id", "");
@@ -749,9 +752,20 @@ export class AlarmCardPanel extends HTMLElement {
     const service = this._val(id, "service", "");
     if (!service) return;
     const [domain, name] = service.split(".");
-    this._hass
-      .callService(domain, name, { title: this._val(id, "title", ""), message: String(this._val(id, "message", "")).replace(/\{\{\s*\w+\s*\}\}/g, "…") || "Alarm" })
-      .catch((err) => this._flash(this._t("error", { error: err?.message || err }), true));
+    const title = this._val(id, "title", "");
+    const message = String(this._val(id, "message", "")).replace(/\{\{\s*\w+\s*\}\}/g, "…") || "Alarm";
+    const entity = this._notifyEntity(service);
+    const call = entity
+      ? this._hass.callService("notify", "send_message", { entity_id: entity, title, message })
+      : this._hass.callService(domain, name, { title, message });
+    call.catch((err) => this._flash(this._t("error", { error: err?.message || err }), true));
+  }
+
+  // The notify entity a target names, when it is one: a notify.<name> service keeps the service path.
+  _notifyEntity(value) {
+    const id = String(value || "");
+    const isService = !!this._hass.services?.notify?.[id.replace(/^notify\./, "")];
+    return id.startsWith("notify.") && !isService && this._hass.states?.[id] ? id : "";
   }
 
   _act_set(_id, v, el) {
@@ -1328,9 +1342,15 @@ export class AlarmCardPanel extends HTMLElement {
     const autos = Object.values(this._d.automations || {});
     const areaOpts = [["0", this._t("all_areas")], ...Object.values(this._d.areas).map((a) => [a.area_id, a.name])];
     const evOpts = EVENTS.map((e) => [e, this._t(`ev_${e}`)]);
-    const notifyOpts = Object.keys(this._hass.services?.notify || {})
+    // Notify actions: the notify services, and the notify entities newer platforms create (the Telegram bot, a
+    // phone). Both are "notify.<name>"; only the services exist in hass.services.
+    const notifyIds = [
+      ...Object.keys(this._hass.services?.notify || {}).map((s) => `notify.${s}`),
+      ...Object.keys(this._hass.states || {}).filter((id) => id.startsWith("notify.")),
+    ];
+    const notifyOpts = [...new Set(notifyIds)]
       .sort()
-      .map((s) => [`notify.${s}`, `notify.${s}`]);
+      .map((s) => [s, this._hass.states?.[s] ? `${this._name(s)} (${s})` : s]);
     const entityOpts = Object.keys(this._hass.states)
       .filter((id) => ACTION_DOMAINS.includes(id.split(".")[0]))
       .sort((a, b) => this._name(a).localeCompare(this._name(b)))

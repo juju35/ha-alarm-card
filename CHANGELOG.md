@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.6 - 2026-11-29
+
+### Fixes
+- Actions: the target of a notification now offers the notify **entities** as well as the `notify.<name>` services. A Telegram bot (`telegram_bot`) registers a notify entity and no service, so it could not be picked at all, and Alarmo had nothing to send to. Such a target is saved as `notify.send_message` on that entity, and the *test* button sends the same way; a service target keeps the previous behaviour.
+
+
 ## 2.1.5 - 2026-11-28
 
 ### Fixes
