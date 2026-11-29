@@ -4,6 +4,33 @@ import { ACTION_DOMAINS, ALARM_MODES, CONTENT_TABS, EVENTS, MODE_CLASS, MODE_SER
 import { alarmPanelFold } from "./fold.js";
 import { PANEL_STRINGS } from "./i18n/panel-strings.js";
 
+// Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
+// light theme (deeper soft shadow, rows tinted from the text colour) as in a dark one (cards raised a step with a thin
+// edge). An adopted stylesheet, so it survives every render and comes after the panel's own styles.
+const HA_PANEL_CONTRAST_CSS = `:host { --ha-card-box-shadow:0 1px 3px rgba(31,35,40,.10), 0 12px 30px rgba(47,111,222,.16); --secondary-background-color:color-mix(in srgb, var(--primary-text-color, #1f2328) 7%, var(--card-background-color, #fff)); --tile:var(--secondary-background-color); }
+:host(.contrast-dark) { --card-background-color:color-mix(in srgb, #fff 12%, var(--primary-background-color, #111)); --ha-card-background:var(--card-background-color); --secondary-background-color:color-mix(in srgb, #fff 19%, var(--primary-background-color, #111)); --ha-card-box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.45); }
+.box, .sum { box-shadow:var(--ha-card-box-shadow); }`;
+
+/** Applies the contrast stylesheet once the shadow root exists, and follows Home Assistant's dark mode. */
+function haPanelContrast(el, hass) {
+  el.classList?.toggle("contrast-dark", Boolean(hass?.themes?.darkMode));
+  const root = el.shadowRoot;
+  if (el._contrastSheet) return;
+  if (!root) {
+    // The shadow root comes with the first render: try again right after it
+    setTimeout(() => el.shadowRoot && !el._contrastSheet && haPanelContrast(el, hass), 0);
+    return;
+  }
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(HA_PANEL_CONTRAST_CSS);
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+    el._contrastSheet = sheet;
+  } catch (_err) {
+    // No constructable stylesheet (tests): the panel keeps its own styles
+  }
+}
+
 export class AlarmCardPanel extends HTMLElement {
   constructor() {
     super();
@@ -51,6 +78,7 @@ export class AlarmCardPanel extends HTMLElement {
   }
 
   set hass(hass) {
+    haPanelContrast(this, hass);
     const first = !this._hass;
     this._hass = hass;
     if (first) this._start();
