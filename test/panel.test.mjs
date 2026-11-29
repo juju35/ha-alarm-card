@@ -25,9 +25,10 @@ before(async () => {
 after(() => browser?.close());
 
 // Mounts the panel on `tab` and returns the page; window.calls records { kind, path, data } of every write.
+// data: replaces some of Alarmo's mock answers (by command, e.g. automations).
 // late: the element is created, given its properties and attached before the panel's script defines it (as when
 // the definition waits for a language file).
-const mount = async ({ tab = "general", width = 1100, ov = {}, options = {}, page: reuse, late = false } = {}) => {
+const mount = async ({ tab = "general", width = 1100, ov = {}, options = {}, data = {}, page: reuse, late = false } = {}) => {
   const page = reuse || (await browser.newPage({ viewport: { width, height: 900 } }));
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -70,7 +71,7 @@ const mount = async ({ tab = "general", width = 1100, ov = {}, options = {}, pag
       };
       document.getElementById("root").appendChild(el);
     },
-    { states, entities, areas, history, alarmo, ov, options },
+    { states, entities, areas, history, alarmo: { ...alarmo, ...data }, ov, options },
   );
   if (late) await page.addScriptTag({ content: panelJs });
   await page.waitForFunction(() => document.querySelector("alarm-card-panel")?.shadowRoot?.querySelector(".tab.on"));
@@ -197,6 +198,28 @@ test("a notify entity (the Telegram bot) is offered and saved through notify.sen
   await $(page, '[data-id="new-auto:notification"] [data-a="auto-save"]').click();
   await page.waitForTimeout(50);
   const [saved] = (await calls(page)).filter((c) => c.path === "alarmo/automations");
+  assert.deepEqual(saved.data.actions, [
+    { service: "notify.send_message", entity_id: "notify.telegram_parent", data: { title: "", message: "Alarme" } },
+  ]);
+  await page.close();
+});
+
+test("a notify entity not loaded while editing stays listed and is saved as an entity again (Actions)", async (t) => {
+  if (skip) return t.skip(skip);
+  const a4 = {
+    automation_id: "a4", type: "notification", name: "Telegram", enabled: true,
+    triggers: [{ event: "triggered", area: 0, modes: [] }],
+    actions: [{ service: "notify.send_message", entity_id: "notify.telegram_parent", data: { title: "", message: "Alarme" } }],
+  };
+  const page = await mount({ tab: "actions", data: { automations: { ...alarmo.automations, a4 } } });
+  await $(page, '[data-id="auto:a4"] .tx').click();
+  const target = $(page, '[data-id="auto:a4"] [data-f="service"]');
+  assert.equal(await target.inputValue(), "notify.telegram_parent");
+  assert.match(await target.textContent(), /notify\.telegram_parent \(Unavailable\)/);
+  await $(page, '[data-id="auto:a4"] [data-a="auto-save"]').click();
+  await page.waitForTimeout(50);
+  const [saved] = (await calls(page)).filter((c) => c.path === "alarmo/automations");
+  assert.equal(saved.data.automation_id, "a4");
   assert.deepEqual(saved.data.actions, [
     { service: "notify.send_message", entity_id: "notify.telegram_parent", data: { title: "", message: "Alarme" } },
   ]);
