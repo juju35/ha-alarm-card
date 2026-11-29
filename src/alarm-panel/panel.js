@@ -442,6 +442,8 @@ export class AlarmCardPanel extends HTMLElement {
       // A notify entity is stored by Alarmo as notify.send_message on that entity: the editor shows it as target.
       service: ac.service === "notify.send_message" ? ac.entity_id || ac.service : ac.service,
       entity_id: ac.entity_id || "",
+      // Remembered so that a notify entity absent while editing (integration not loaded) is saved as an entity again.
+      notify_entity: ac.service === "notify.send_message" ? ac.entity_id || "" : "",
       title: ac.data?.title || "",
       message: ac.data?.message || "",
       service_action: ac.service?.split(".")[1] || "turn_on",
@@ -720,7 +722,7 @@ export class AlarmCardPanel extends HTMLElement {
       const service = g("service", "");
       if (!service) return null;
       const data = { title: g("title", ""), message: g("message", "") };
-      const entity = this._notifyEntity(service);
+      const entity = this._notifyEntity(service, id);
       return {
         type,
         name: name || `${this._t(`ev_${event}`)} → ${entity ? this._name(entity) : service.replace(/^notify\./, "")}`,
@@ -754,18 +756,20 @@ export class AlarmCardPanel extends HTMLElement {
     const [domain, name] = service.split(".");
     const title = this._val(id, "title", "");
     const message = String(this._val(id, "message", "")).replace(/\{\{\s*\w+\s*\}\}/g, "…") || "Alarm";
-    const entity = this._notifyEntity(service);
+    const entity = this._notifyEntity(service, id);
     const call = entity
       ? this._hass.callService("notify", "send_message", { entity_id: entity, title, message })
       : this._hass.callService(domain, name, { title, message });
     call.catch((err) => this._flash(this._t("error", { error: err?.message || err }), true));
   }
 
-  // The notify entity a target names, when it is one: a notify.<name> service keeps the service path.
-  _notifyEntity(value) {
-    const id = String(value || "");
-    const isService = !!this._hass.services?.notify?.[id.replace(/^notify\./, "")];
-    return id.startsWith("notify.") && !isService && this._hass.states?.[id] ? id : "";
+  // The notify entity a target names, when it is one: a notify.<name> service keeps the service path. A target
+  // that is neither loaded right now keeps the shape the automation was saved with.
+  _notifyEntity(value, id) {
+    const target = String(value || "");
+    if (!target.startsWith("notify.") || this._hass.services?.notify?.[target.slice(7)]) return "";
+    if (this._hass.states?.[target]) return target;
+    return id && this._current(id, "notify_entity") === target ? target : "";
   }
 
   _act_set(_id, v, el) {
@@ -1349,8 +1353,14 @@ export class AlarmCardPanel extends HTMLElement {
       ...Object.keys(this._hass.states || {}).filter((id) => id.startsWith("notify.")),
     ];
     const notifyOpts = [...new Set(notifyIds)]
-      .sort()
-      .map((s) => [s, this._hass.states?.[s] ? `${this._name(s)} (${s})` : s]);
+      .map((s) => [s, this._hass.states?.[s] ? `${this._name(s)} (${s})` : s])
+      .sort((a, b) => a[1].localeCompare(b[1]));
+    // A saved target that is not loaded right now stays listed, so the select shows it rather than the first option.
+    const targetOpts = (id) => {
+      const cur = String(this._val(id, "service", "") || "");
+      if (cur && !notifyOpts.some(([v]) => v === cur)) return [[cur, `${cur} (${this._t("st_unavailable")})`], ...notifyOpts];
+      return notifyOpts.length ? notifyOpts : [["", this._t("none")]];
+    };
     const entityOpts = Object.keys(this._hass.states)
       .filter((id) => ACTION_DOMAINS.includes(id.split(".")[0]))
       .sort((a, b) => this._name(a).localeCompare(this._name(b)))
@@ -1363,7 +1373,7 @@ export class AlarmCardPanel extends HTMLElement {
         this._chips(id, "modes", this._t("action_modes"), this._t("action_modes_hint"), this._modeOptions(), (m) => this._modeColor(m));
       const specific =
         type === "notification"
-          ? this._sel(id, "service", this._t("target"), notifyOpts.length ? notifyOpts : [["", this._t("none")]]) +
+          ? this._sel(id, "service", this._t("target"), targetOpts(id)) +
             this._txtIn(id, "title", this._t("notif_title"), "", "text", 260) +
             this._txtIn(id, "message", this._t("message"), this._t("message_hint"), "text", 260)
           : this._sel(id, "entity_id", this._t("entity"), [["", this._t("none")], ...entityOpts]) +
