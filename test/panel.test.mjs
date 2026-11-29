@@ -176,6 +176,33 @@ test("a notification is saved as Alarmo's automation, its wildcards kept as writ
   await page.close();
 });
 
+test("a notify entity (the Telegram bot) is offered and saved through notify.send_message (Actions)", async (t) => {
+  if (skip) return t.skip(skip);
+  const page = await mount({
+    tab: "actions",
+    ov: { "notify.telegram_parent": { entity_id: "notify.telegram_parent", state: "ok", attributes: { friendly_name: "Telegram Parent" } } },
+  });
+  await $(page, '[data-v="new-auto:notification"]').click();
+  const target = $(page, '[data-id="new-auto:notification"] [data-f="service"]');
+  assert.match(await target.textContent(), /Telegram Parent \(notify\.telegram_parent\)/);
+  await target.selectOption("notify.telegram_parent");
+  await $(page, '[data-id="new-auto:notification"] [data-f="message"]').fill("Alarme");
+  await $(page, '[data-id="new-auto:notification"] [data-a="auto-test"]').click();
+  await page.waitForTimeout(50);
+  const tested = (await calls(page)).at(-1);
+  assert.deepEqual(
+    [tested.path, tested.data.entity_id, tested.data.message],
+    ["notify.send_message", "notify.telegram_parent", "Alarme"],
+  );
+  await $(page, '[data-id="new-auto:notification"] [data-a="auto-save"]').click();
+  await page.waitForTimeout(50);
+  const [saved] = (await calls(page)).filter((c) => c.path === "alarmo/automations");
+  assert.deepEqual(saved.data.actions, [
+    { service: "notify.send_message", entity_id: "notify.telegram_parent", data: { title: "", message: "Alarme" } },
+  ]);
+  await page.close();
+});
+
 test("disarming from the header asks the code first, at the top of the panel", async (t) => {
   if (skip) return t.skip(skip);
   const page = await mount({ ov: withCode });
