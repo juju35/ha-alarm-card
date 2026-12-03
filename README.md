@@ -1,5 +1,6 @@
 # ha-alarm-card
 
+<!-- ha-marketplace:exclude-start -->
 [![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![HACS Validation](https://github.com/juju35/ha-alarm-card/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-alarm-card/actions/workflows/hacs.yml)
 [![Validate](https://github.com/juju35/ha-alarm-card/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-alarm-card/actions/workflows/validate.yml)
@@ -7,6 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/juju35/ha-alarm-card)](https://github.com/juju35/ha-alarm-card/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-alarm-card/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/custom_components/alarm_card/brand/icon.png" alt="Alarm Card" width="120"></p>
 
@@ -66,6 +68,7 @@ Home Assistant 2024.12 or later, with an alarm control panel (Alarmo recommended
 
 ## Installation
 
+<!-- ha-marketplace:exclude-start -->
 ### Via the Marketplace (recommended)
 
 Click the button below to add the repository directly:
@@ -79,6 +82,7 @@ Or manually:
 1. Open **Settings → Marketplace → Add from link** (top right; this needs a GitHub account connected)
 2. Add `https://github.com/juju35/ha-alarm-card` — Type: **Integration**
 3. Open **Alarm Card**, click **Install** and restart Home Assistant
+<!-- ha-marketplace:exclude-end -->
 
 Then add the integration: **Settings → Devices & services → Add integration → Alarm Card**. It adds the cards to your dashboard resources (in YAML mode they load on every page instead) and the **Alarm** panel to the sidebar.
 
@@ -93,11 +97,13 @@ Up to 1.x the cards were a dashboard plugin; from 2.0 they come with the integra
 
 Your cards keep their YAML.
 
+<!-- ha-marketplace:exclude-start -->
 ### Manual
 
 1. Download `alarm_card.zip` from the [latest release](https://github.com/juju35/ha-alarm-card/releases/latest)
 2. Extract it to `/config/custom_components/alarm_card/`
 3. Restart Home Assistant and add the integration: **Settings → Devices & services → Add integration → Alarm Card**
+<!-- ha-marketplace:exclude-end -->
 
 ## Alarm panel
 
