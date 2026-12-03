@@ -1538,7 +1538,7 @@ export class AlarmCardPanel extends HTMLElement {
     const ent = this._hass.entities?.[id];
     const dev = this._hass.devices?.[ent?.device_id];
     // A child device (Home Assistant 2026.12) without an area of its own: its parent's
-    const area = ent?.area_id || dev?.area_id || this._hass.devices?.[dev?.via_device_id]?.area_id;
+    const area = ent?.area_id || dev?.area_id || this._hass.devices?.[dev?.parent_device_id]?.area_id;
     return area ? { id: area, name: this._hass.areas?.[area]?.name || area } : { id: "_none", name: this._t("no_room") };
   }
 
