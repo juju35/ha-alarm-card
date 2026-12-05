@@ -185,9 +185,12 @@ async function makeGif(browser, gif, { fps = 20, seconds = 3 } = {}) {
   keep(out, `${gif.file}.gif`);
 }
 
-const browser = await chromium.launch(
-  process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}
-);
+// --disable-partial-raster: a repaint redraws whole tiles. With partial raster, only the changed area of a tile is
+// redrawn over its previous content, so anti-aliased edges depended on the frames drawn before (CI timing).
+const browser = await chromium.launch({
+  args: ["--disable-partial-raster"],
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+});
 // SHOTS=<regexp>: only the matching screenshots, no animation (a quick look while working on one view).
 const only = process.env.SHOTS ? new RegExp(process.env.SHOTS) : null;
 for (const s of shots.filter((x) => !only || only.test(x.file))) {
