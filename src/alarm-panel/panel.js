@@ -1857,7 +1857,7 @@ export class AlarmCardPanel extends HTMLElement {
 }
 
 export const PANEL_STYLE = `
-  :host { display: block; min-height: 100vh; background: var(--primary-background-color); color: var(--primary-text-color);
+  :host { display: block; min-height: 100vh; background: transparent; color: var(--primary-text-color);
           font-family: var(--paper-font-body1_-_font-family, inherit); font-size: 14px; container: al-panel / inline-size;
           --A: #e5484d; --tile: rgba(127,127,127,.07); }
   :host(.dark) { --tile: rgba(255,255,255,.05); }
