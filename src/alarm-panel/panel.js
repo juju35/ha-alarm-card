@@ -2060,5 +2060,15 @@ export const PANEL_STYLE = `
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 `;
 
+// Home Assistant paints the custom panel's wrapper (ha-panel-custom) with the page color, as an inline style:
+// make it transparent, so the page background a theme sets (ha-panel-background) shows behind the panel.
+{
+  const connected = AlarmCardPanel.prototype.connectedCallback;
+  AlarmCardPanel.prototype.connectedCallback = function (...args) {
+    const wrapper = this.parentElement;
+    if (wrapper?.localName === "ha-panel-custom") wrapper.style.backgroundColor = "transparent";
+    return connected?.apply(this, args);
+  };
+}
 if (!customElements.get("alarm-card-panel")) customElements.define("alarm-card-panel", AlarmCardPanel);
 console.info(`%c ALARM-PANEL %c v${PANEL_VERSION} `, "color: white; background: #e5484d; font-weight: 700;", "color: #e5484d; background: white; font-weight: 700;");
