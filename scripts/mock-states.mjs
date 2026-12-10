@@ -5,8 +5,9 @@ export const entities = {};
 
 // Every timestamp is relative to one instant, NOW, which scripts/screenshots.mjs also gives the page as its
 // fixed clock: durations and countdowns render the same on every run.
-// One fixed instant, not the time of the run: the times shown ("08:37 PM", the timeline) never depend on it.
-export const NOW = Date.parse("2026-11-28T20:37:00Z");
+// The screenshots pin MOCK_NOW to one instant, so the times shown ("08:37 PM", the timeline) never depend on the day
+// they are taken; the tests run on the real clock, like the card.
+export const NOW = Number(process.env.MOCK_NOW) || Date.now();
 const ago = (s) => new Date(NOW - s * 1000).toISOString();
 // Alarmo's last_triggered: local time as "YYYY-MM-DD HH:MM:SS". Relative to now like the other timestamps, so
 // the card always says "83 days ago" and the screenshots do not change from one day to the next.

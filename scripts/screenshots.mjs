@@ -6,8 +6,11 @@ import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileS
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NOW, states, entities, sensors, logbook, alarmo, areas, history } from "./mock-states.mjs";
-import { shots, gifs } from "./screenshot-shots.mjs";
+
+// One fixed instant for every capture (the comparison is exact), set before the mocks are built from it.
+process.env.MOCK_NOW = String(Date.parse("2026-11-28T20:37:00Z"));
+const { NOW, states, entities, sensors, logbook, alarmo, areas, history } = await import("./mock-states.mjs");
+const { shots, gifs } = await import("./screenshot-shots.mjs");
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const FRONTEND = `${root}custom_components/alarm_card/frontend`;
