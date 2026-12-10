@@ -6,8 +6,11 @@ import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileS
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NOW, states, entities, sensors, logbook, alarmo, areas, history } from "./mock-states.mjs";
-import { shots, gifs } from "./screenshot-shots.mjs";
+
+// One fixed instant for every capture (the comparison is exact), set before the mocks are built from it.
+process.env.MOCK_NOW = String(Date.parse("2026-11-28T20:37:00Z"));
+const { NOW, states, entities, sensors, logbook, alarmo, areas, history } = await import("./mock-states.mjs");
+const { shots, gifs } = await import("./screenshot-shots.mjs");
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const FRONTEND = `${root}custom_components/alarm_card/frontend`;
@@ -107,7 +110,7 @@ async function openCard(browser, s) {
 // Same time zone as this script (the mock's local timestamps) and a fixed locale, whatever the machine; the page's
 // clock stands still at the mock's NOW: "for 2 h 05", the countdown and its bar never drift.
 async function newShotPage(browser, s, viewport) {
-  const page = await browser.newPage({ deviceScaleFactor: 2, viewport, timezoneId: Intl.DateTimeFormat().resolvedOptions().timeZone, locale: "en-US" });
+  const page = await browser.newPage({ deviceScaleFactor: 2, viewport, timezoneId: "UTC", locale: "en-US" });
   page.on("pageerror", (err) => console.error(`pageerror (${s.file}): ${err.message}`));
   await page.clock.setFixedTime(NOW);
   return page;
