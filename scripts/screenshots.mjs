@@ -107,7 +107,7 @@ async function openCard(browser, s) {
 // Same time zone as this script (the mock's local timestamps) and a fixed locale, whatever the machine; the page's
 // clock stands still at the mock's NOW: "for 2 h 05", the countdown and its bar never drift.
 async function newShotPage(browser, s, viewport) {
-  const page = await browser.newPage({ deviceScaleFactor: 2, viewport, timezoneId: Intl.DateTimeFormat().resolvedOptions().timeZone, locale: "en-US" });
+  const page = await browser.newPage({ deviceScaleFactor: 2, viewport, timezoneId: "UTC", locale: "en-US" });
   page.on("pageerror", (err) => console.error(`pageerror (${s.file}): ${err.message}`));
   await page.clock.setFixedTime(NOW);
   return page;
