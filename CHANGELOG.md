@@ -4,7 +4,7 @@
 
 ### Fixes
 - Translations: a card built before its language had loaded (masonry view, a cached view, a cold start of the Home Assistant app) now switches to its language once the file is in, instead of staying in English; a language file that fails to load is fetched again a few times; the language picked in Home Assistant is fetched at once too. The Alarm panel is still redrawn in its language once the file is in, and the visual editor's labels and options follow as well.
-- Buttons (modes, keypad, popup Cancel / confirm, the panel's buttons): an outline on a see-through face instead of a tinted face, the main action outlined and written in its color, as on the other ha-* cards; same size.
+- Buttons (modes, keypad, popup Cancel / confirm, the panel's buttons and segmented controls): an outline on a see-through face instead of a tinted face, the main action outlined and written in its color, as on the other ha-* cards; same size.
 
 ## 2.1.11 - 2026-12-10
 

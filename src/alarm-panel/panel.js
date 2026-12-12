@@ -1953,10 +1953,13 @@ export const PANEL_STYLE = `
   .tg::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
   .tg.on { background: var(--A); } .tg.on::after { transform: translateX(16px); }
   .tg:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-  .seg { display: inline-flex; border: 1px solid var(--divider-color); border-radius: 18px; overflow: hidden; flex: none; }
-  .seg button { all: unset; cursor: pointer; padding: 5px 12px; font-size: 12px; color: var(--secondary-text-color); }
-  .seg button + button { border-left: 1px solid var(--divider-color); }
-  .seg button.on { color: color-mix(in srgb, var(--A) 55%, var(--primary-text-color)); background: color-mix(in srgb, var(--A) 14%, transparent); }
+  /* A segmented control: no frame of its own, each segment an outline button (as ha-heating-card, ha-pool-card,
+     ha-climate-air-card); the segment's 1 px outline takes the place of the old frame, so the height is unchanged. */
+  .seg { display: inline-flex; gap: 4px; flex: none; }
+  .seg button { all: unset; box-sizing: border-box; cursor: pointer; padding: 5px 12px; font-size: 12px; border-radius: 18px; color: var(--secondary-text-color);
+                background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+  .seg button:hover { background: color-mix(in srgb, var(--A) 8%, transparent); border-color: color-mix(in srgb, var(--A) 40%, transparent); }
+  .seg button.on { border-color: color-mix(in srgb, var(--A) 60%, transparent); color: color-mix(in srgb, var(--A) 40%, var(--primary-text-color, #212121)); }
   .seg button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .mchip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--divider-color); color: var(--secondary-text-color); }

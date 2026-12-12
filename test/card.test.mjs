@@ -1127,3 +1127,14 @@ test("charter: no filled button — an outline on a see-through face, at rest an
   }
   assert.match(sheets[0], /\.btn\.primary \{ border-color: color-mix\(in srgb, var\(--c, var\(--al-accent\)\) 60%, transparent\); color: color-mix\(in srgb, var\(--c, var\(--al-accent\)\) 40%/);
 });
+
+test("charter: the panel's segmented controls — no frame, each segment outlined, the active one in the accent color, no tint", () => {
+  for (const [, sel, body] of panelSource.matchAll(/([^{}<>]*\.seg(?![\w-])[^{}<>]*)\{([^}]*)\}/g)) {
+    if (/:hover/.test(sel)) continue;
+    const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+    if (bg) assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+  }
+  assert.doesNotMatch(panelSource.match(/\.seg \{([^}]*)\}/)[1], /border/);
+  assert.match(panelSource, /\.seg button \{[^}]*border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
+  assert.match(panelSource, /\.seg button\.on \{ border-color: color-mix\(in srgb, var\(--A\) 60%, transparent\); color: color-mix\(in srgb, var\(--A\) 40%/);
+});
