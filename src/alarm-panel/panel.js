@@ -1879,7 +1879,8 @@ export const PANEL_STYLE = `
   .banner.dark .mbtn.on { color: color-mix(in srgb, var(--c) 70%, #fff); }
   .mbtn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   .modes-row { display: none; gap: 6px; flex-wrap: wrap; padding: 10px 16px 0; max-width: 1100px; margin: 0 auto; }
-  .modes-row .mbtn { background: var(--secondary-background-color, rgba(127,127,127,.12)); box-shadow: none; color: var(--secondary-text-color); }
+  .modes-row .mbtn { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--secondary-text-color);
+                     -webkit-backdrop-filter: none; backdrop-filter: none; }
   .modes-row .mbtn.on { color: var(--c); box-shadow: inset 0 0 0 1.5px var(--c); }
   @container al-panel (max-width: 780px) { .banner { --al-scene-w: 84px; } .banner .al-scene, .banner .al-grid { display: none; } }
   @container al-panel (max-width: 600px) { .hbtns { display: none; } .banner .htext { right: 84px; } .modes-row { display: flex; } }
@@ -1963,12 +1964,16 @@ export const PANEL_STYLE = `
   .mchip:focus-visible { outline: 2px solid var(--primary-color); }
   .mini-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
   .tag { font-size: 10.5px; padding: 1px 6px; border-radius: 8px; background: color-mix(in srgb, var(--secondary-text-color) 14%, transparent); color: var(--secondary-text-color); }
-  /* Buttons: never filled (tinted, as on the cards). */
-  .btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 18px;
-         background: var(--secondary-background-color, rgba(127,127,127,.12)); color: var(--primary-text-color); white-space: nowrap; }
+  /* Buttons: never filled (ha-* charter), an outline on a see-through face, as on the cards; 1 px less padding for the outline. */
+  .btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 5px 11px; border-radius: 18px;
+         background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--primary-text-color); white-space: nowrap; }
+  .btn:hover { background: color-mix(in srgb, var(--A) 8%, transparent); border-color: color-mix(in srgb, var(--A) 40%, transparent); }
   .btn .icon { width: 16px; height: 16px; }
-  .btn.acc { background: color-mix(in srgb, var(--A) 14%, transparent); color: color-mix(in srgb, var(--A) 55%, var(--primary-text-color)); }
-  .btn.danger { background: color-mix(in srgb, var(--al-alarm) 12%, transparent); color: color-mix(in srgb, var(--al-alarm) 55%, var(--primary-text-color)); }
+  .btn.acc { border-color: color-mix(in srgb, var(--A) 60%, transparent); color: color-mix(in srgb, var(--A) 40%, var(--primary-text-color, #212121)); }
+  .btn.acc .icon { color: var(--A); }
+  .btn.danger { border-color: color-mix(in srgb, var(--al-alarm) 60%, transparent); color: color-mix(in srgb, var(--al-alarm) 40%, var(--primary-text-color, #212121)); }
+  .btn.danger .icon { color: var(--al-alarm); }
+  .btn.danger:hover { background: color-mix(in srgb, var(--al-alarm) 8%, transparent); border-color: color-mix(in srgb, var(--al-alarm) 40%, transparent); }
   .btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

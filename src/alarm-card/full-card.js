@@ -70,7 +70,8 @@ export const FULL_STYLE = `
   .tile .v { font-size: 11px; color: ${textColor("var(--c, var(--secondary-text-color))")}; white-space: nowrap; }
   /* Calm tiles: an open sensor reads from its tinted icon and state line, the tile background stays neutral. */
   .tile.on { background: var(--secondary-background-color, transparent); }
-  .tile.btn { padding: 4px 10px 4px 4px; }
+  /* A tile holding an action button stays a tile (neutral face, no outline): only its round action is a button. */
+  .tile.btn { padding: 4px 10px 4px 4px; box-sizing: content-box; border: none; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
   .tile.btn .tx { flex: 1 1 auto; }
   .btn-act { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: none; border-radius: 50%; cursor: pointer;
              color: inherit; background: color-mix(in srgb, var(--c, var(--secondary-text-color)) 16%, transparent); }

@@ -151,14 +151,6 @@ export class AlarmEditorBase extends HTMLElement {
     if (!this._form) {
       this._form = document.createElement("ha-form");
       const named = (s) => s.name?.startsWith(NAME_PREFIX) && s.name.slice(NAME_PREFIX.length);
-      this._form.computeLabel = (s) =>
-        named(s)
-          ? this._hass.states[named(s)]?.attributes?.friendly_name || named(s)
-          : t(
-              this._hass,
-              this._config,
-              { title: "title_option", sensors: "sensors_option", cameras: "ed_cameras", buttons: "ed_buttons" }[s.name] || s.name,
-            );
       this._form.computeHelper = (s) =>
         named(s)
           ? `${named(s)} · ${t(this._hass, this._config, "names_helper")}`
@@ -188,11 +180,22 @@ export class AlarmEditorBase extends HTMLElement {
       this._dataFor = this._config;
       this._form.data = data;
     }
-    const key = `${lang(this._hass, this._config)}|${data.entity}|${this._hass.states[data.entity]?.attributes?.supported_features}|${this._config.show_activity === true}|${this._config.illustration !== false}|${this._named().join(",")}`;
+    // The schema carries translated option labels: it is set again when they change too, e.g. once the language's
+    // translations have loaded after a first render in English, with a new label function so that the field names
+    // are translated again as well.
+    const schema = this._schema();
+    const key = JSON.stringify([lang(this._hass, this._config), schema]);
     if (this._schemaFor !== key) {
       this._schemaFor = key;
-      this._form.schema = this._schema();
+      this._form.computeLabel = (s) => this._label(s);
+      this._form.schema = schema;
     }
+  }
+
+  _label(s) {
+    const named = s.name?.startsWith(NAME_PREFIX) && s.name.slice(NAME_PREFIX.length);
+    if (named) return this._hass.states[named]?.attributes?.friendly_name || named;
+    return t(this._hass, this._config, { title: "title_option", sensors: "sensors_option", cameras: "ed_cameras", buttons: "ed_buttons" }[s.name] || s.name);
   }
 }
 
