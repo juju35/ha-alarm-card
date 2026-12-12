@@ -670,9 +670,11 @@ test("Activity: off by default, no logbook request", () => {
 test("Activity: arm / disarm / trigger changes from the logbook, newest first, with who did it", async () => {
   const hass = activityHass();
   const card = newCard(hass, { show_activity: true });
-  assert.equal(hass.ws.length, 1);
+  assert.equal(hass.ws.length, 2);
   const msg = hass.ws[0];
   assert.equal(msg.type, "logbook/get_events");
+  assert.equal(hass.ws[1].type, "history/history_during_period");
+  assert.equal(hass.ws[1].no_attributes, false);
   assert.deepEqual([...msg.entity_ids], [PANEL]);
   assert.ok(Math.abs(Date.now() - 24 * 3600000 - Date.parse(msg.start_time)) < 5000, "24 h window by default");
   await tick();
@@ -696,10 +698,37 @@ test("Activity: count and period options, and no refetch while nothing changes",
   await tick();
   assert.equal([...card.shadowRoot.innerHTML.matchAll(/class="act-state"/g)].length, 2);
   card.hass = { ...hass };
-  assert.equal(hass.ws.length, 1);
+  assert.equal(hass.ws.length, 2);
   // A new panel state fetches again.
   card.hass = { ...hass, states: { ...hass.states, [PANEL]: { ...states[PANEL], state: "armed_home", last_changed: new Date().toISOString() } } };
-  assert.equal(hass.ws.length, 2);
+  assert.equal(hass.ws.length, 4);
+});
+
+test("Activity: who Alarmo recorded (changed_by) over the automation that relayed a keypad's code (#110)", async () => {
+  const now = Date.now();
+  const sec = (ms) => (now - ms) / 1000;
+  const keypad = { context_user_id: null, context_name: "Alarmo Keypad Sync" };
+  const list = [
+    { when: sec(3 * 3600000), state: "armed_away", entity_id: PANEL, ...keypad },
+    { when: sec(1 * 3600000), state: "disarmed", entity_id: PANEL, ...keypad },
+    { when: sec(30 * 60000), state: "triggered", entity_id: PANEL, context_name: "Front door" },
+  ];
+  const hist = [
+    { s: "arming", a: { changed_by: "Alice" }, lu: sec(3 * 3600000 + 60000) },
+    { s: "armed_away", a: { changed_by: "Alice" }, lu: sec(3 * 3600000) + 1 },
+    { s: "disarmed", a: { changed_by: "Sam" }, lu: sec(1 * 3600000) },
+    { s: "triggered", a: { changed_by: "Sam" }, lu: sec(30 * 60000) },
+  ];
+  const hass = activityHass(list);
+  hass.callWS = (msg) => Promise.resolve(msg.type === "logbook/get_events" ? list : { [PANEL]: hist });
+  const card = newCard(hass, { show_activity: true });
+  await tick();
+  const by = [...card.shadowRoot.innerHTML.matchAll(/class="act-state">([^<]+)<\/span><span class="act-by">([^<]+)</g)].map((m) => `${m[1]} ${m[2]}`);
+  // A trigger keeps its origin: changed_by still names who armed the panel. The panel's own last change (missing from
+  // the mock logbook) has its live changed_by.
+  assert.deepEqual(by, ["Triggered by Front door", "Disarmed by Sam", "Disarmed by Alex", "Armed away by Alice"]);
+  // Without a history (or changed_by), the logbook's names as before
+  assert.deepEqual(JSON.parse(JSON.stringify(al.activityChangedBy(list, null))), JSON.parse(JSON.stringify(list)));
 });
 
 test("Activity: an empty period says so", async () => {

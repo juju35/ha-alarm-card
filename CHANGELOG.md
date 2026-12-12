@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.13 - 2026-12-12
+
+### Fixes
+- **Activity: who armed or disarmed**: each arm / disarm entry now names the user the panel recorded (its `changed_by`, the user of the Alarmo code), read from the panel's history, rather than the automation that relayed the order — a keypad driven by an automation (the Zigbee2MQTT keypad blueprint) showed *by Alarmo Keypad Sync* for everyone. Without a `changed_by`, the logbook's user or automation as before; a trigger keeps its logbook origin (#110).
+
 ## 2.1.12 - 2026-12-12
 
 ### Fixes

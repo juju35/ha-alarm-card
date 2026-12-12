@@ -2,7 +2,7 @@
 // Full card
 // ---------------------------------------------------------------------------
 import { ICONS } from "./header.js";
-import { BUTTON_ACTIONS, BUTTON_RUNS, SCENE_STYLE, SENSOR_KIND, STRUT, activityEntries, ago, esc, firstPanel, hour12Of, intlLang, normalize, parseTime, shield, stateClass, svgIcon } from "./helpers.js";
+import { BUTTON_ACTIONS, BUTTON_RUNS, SCENE_STYLE, SENSOR_KIND, STRUT, CHANGED_BY_STATES, activityChangedBy, activityEntries, ago, esc, firstPanel, hour12Of, intlLang, normalize, parseTime, shield, stateClass, svgIcon } from "./helpers.js";
 import { BASE_STYLE, textColor } from "./styles.js";
 import { AlarmBase } from "./base.js";
 
@@ -262,10 +262,23 @@ export class AlarmCard extends AlarmBase {
     this._activityKey = key;
     const entity = st.entity_id;
     const start_time = new Date(Date.now() - hours * 3600000).toISOString();
-    Promise.resolve(this._hass.callWS({ type: "logbook/get_events", start_time, entity_ids: [entity] }))
-      .then((list) => {
+    const logbook = Promise.resolve(this._hass.callWS({ type: "logbook/get_events", start_time, entity_ids: [entity] }));
+    // The panel's own history too, with its attributes: who Alarmo says made each change (changed_by, from the
+    // user's code), when an automation relayed it (a keypad) and the logbook only names the automation (#110).
+    const history = Promise.resolve(
+      this._hass.callWS({
+        type: "history/history_during_period",
+        start_time,
+        entity_ids: [entity],
+        minimal_response: false,
+        no_attributes: false,
+        significant_changes_only: false,
+      }),
+    ).catch(() => null);
+    Promise.all([logbook, history])
+      .then(([list, hist]) => {
         if (this._activityKey !== key) return;
-        this._activity = { entity, list: Array.isArray(list) ? list : [] };
+        this._activity = { entity, list: activityChangedBy(Array.isArray(list) ? list : [], hist?.[entity]) };
         this._update();
         this._fetchUsers();
       })
@@ -312,10 +325,10 @@ export class AlarmCard extends AlarmBase {
     // The logbook may not have the change that just happened yet: the panel's own state stands in for it.
     const when = Date.parse(st.last_changed) / 1000;
     if (Number.isFinite(when) && when * 1000 >= Date.now() - hours * 3600000 && !list.some((e) => e.state === st.state && Math.abs(e.when - when) < 5))
-      list.push({ when, state: st.state, context_user_id: st.context?.user_id });
+      list.push({ when, state: st.state, context_user_id: st.context?.user_id, changed_by: CHANGED_BY_STATES.test(st.state) ? st.attributes?.changed_by : undefined });
     const count = Math.min(50, Math.max(1, Math.round(Number(this._config.activity_count) || 5)));
     const rows = activityEntries(list, count).map((e) => {
-      const by = this._userName(e.context_user_id) || e.context_name || "";
+      const by = e.changed_by || this._userName(e.context_user_id) || e.context_name || "";
       return `<div class="act ${stateClass(e.state)}" data-key="act-${esc(e.when)}"><span class="dot"></span><span class="act-state">${esc(this._stateText({ state: e.state }))}</span>${
         by ? `<span class="act-by">${esc(this._t("by", { name: by }))}</span>` : ""
       }${this._activityTime(Number(e.when))}</div>`;
