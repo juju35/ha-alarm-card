@@ -191,6 +191,22 @@ export const activityEntries = (list, count) =>
     .sort((a, b) => b.when - a.when)
     .slice(0, count);
 
+// Who armed or disarmed, as the panel recorded it (changed_by: the user of the code, Alarmo's), matched to each
+// logbook entry by state and time (within 5 s), from the panel's history with attributes ({ s, a, lc, lu }). A
+// trigger keeps its logbook origin: changed_by still names who armed it then.
+export const CHANGED_BY_STATES = /^(armed_\w+|disarmed)$/;
+export const activityChangedBy = (list, history) => {
+  const points = (Array.isArray(history) ? history : [])
+    .map((p) => ({ when: Number(p?.lc ?? p?.lu), state: String(p?.s ?? ""), by: p?.a?.changed_by }))
+    .filter((p) => p.by && Number.isFinite(p.when) && CHANGED_BY_STATES.test(p.state));
+  if (!points.length) return list;
+  return list.map((e) => {
+    if (!CHANGED_BY_STATES.test(String(e?.state ?? ""))) return e;
+    const hit = points.find((p) => p.state === e.state && Math.abs(p.when - Number(e.when)) < 5);
+    return hit ? { ...e, changed_by: String(hit.by) } : e;
+  });
+};
+
 // Same values, compared by identity: used to skip a render when nothing the card shows has changed.
 export const sameSig = (a, b) => !!a && !!b && a.length === b.length && a.every((v, i) => v === b[i]);
 

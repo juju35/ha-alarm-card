@@ -45,7 +45,7 @@ The cards work with any [alarm control panel](https://www.home-assistant.io/inte
 - Display names for the sensors, cameras and buttons, set in the visual editor or in YAML
 - Open and bypassed sensors reported by Alarmo, last trigger, who changed the state and since when
 - Alarmo refusing to arm over open sensors: the card lists them in a popup and offers **Arm anyway** (forced arming)
-- Optional activity section: the latest arm, disarm and trigger changes from the logbook, with when and who
+- Optional activity section: the latest arm, disarm and trigger changes from the logbook, with when and who (the user the panel recorded, its `changed_by`, when it has one — a keypad's code relayed by an automation names its user, not the automation)
 - Optional confirmation before disarming
 - Collapsible sensors section
 - Click the state or a sensor to open its more-info dialog
