@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { armedAway, arming, entities, sensors, states, triggered, withCode } from "../scripts/mock-states.mjs";
 import { load } from "./load.mjs";
+import { panelSource } from "./source.mjs";
 
 const al = load();
 const PANEL = "alarm_control_panel.alarmo";
@@ -1081,4 +1082,59 @@ test("illustrated header: the editors offer the illustration and its theme, save
   assert.equal(newEditor(makeHass(), { entity: PANEL, illustration: false }, al.AlarmMiniCardEditor)._form.data.show_logo, false);
   for (const [l, strings] of Object.entries(al.STRINGS))
     for (const k of ["illustration_theme", "theme_auto", "theme_day", "theme_night", "illustration_helper"]) assert.ok(strings[k], `${l}.${k}: missing`);
+});
+
+test("editor: the schema and labels are set again once the language's translations load", () => {
+  const ed = newEditor(makeHass(), { entity: PANEL, language: "fr" });
+  ed._render();
+  const first = ed._form.schema;
+  const label = ed._form.computeLabel;
+  // A state change with nothing new: the form is left alone.
+  ed._render();
+  assert.equal(ed._form.schema, first);
+  // The French table filled in after a first render (as when its file loads): new schema and label function.
+  const saved = al.STRINGS.fr.theme_auto;
+  al.STRINGS.fr.theme_auto = "Automatique (chargé)";
+  try {
+    ed._render();
+    assert.notEqual(ed._form.schema, first);
+    assert.notEqual(ed._form.computeLabel, label);
+    assert.ok(JSON.stringify(ed._form.schema).includes("Automatique (chargé)"));
+  } finally {
+    al.STRINGS.fr.theme_auto = saved;
+  }
+});
+
+test("charter: no filled button — an outline on a see-through face, at rest and primary, on both cards, in the popups and the panel", () => {
+  const hass = makeHass();
+  const popup = newCard(hass);
+  click(popup, { action: "mode", mode: "arm_home" });
+  assert.match(popup.shadowRoot.innerHTML, /data-action="confirm_cancel"/);
+  const sheets = [newCard(hass), newCard(hass, {}, al.AlarmMiniCard), popup].map((c) => c.shadowRoot.innerHTML.replace(/<\/?style>/g, ""));
+  sheets.push(panelSource);
+  for (const css of sheets) {
+    // Every rule that styles a button (outside of hover) leaves its face see-through; a tile's round action keeps its
+    // tinted icon badge (look B).
+    for (const [, sel, body] of css.matchAll(/([^{}<>]*\.btn(?![\w-])[^{}<>]*)\{([^}]*)\}/g)) {
+      // Hover faces, the tile holding an action and the frosted buttons on the illustrated banner aside.
+      if (/:hover|\.tile\.btn|\.banner/.test(sel)) continue;
+      const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+      if (bg) assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+    }
+    const btn = css.match(/\.btn \{([^}]*)\}/)[1];
+    assert.match(btn, /border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
+    assert.match(btn, /padding: 5px 11px/);
+  }
+  assert.match(sheets[0], /\.btn\.primary \{ border-color: color-mix\(in srgb, var\(--c, var\(--al-accent\)\) 60%, transparent\); color: color-mix\(in srgb, var\(--c, var\(--al-accent\)\) 40%/);
+});
+
+test("charter: the panel's segmented controls — no frame, each segment outlined, the active one in the accent color, no tint", () => {
+  for (const [, sel, body] of panelSource.matchAll(/([^{}<>]*\.seg(?![\w-])[^{}<>]*)\{([^}]*)\}/g)) {
+    if (/:hover/.test(sel)) continue;
+    const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+    if (bg) assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+  }
+  assert.doesNotMatch(panelSource.match(/\.seg \{([^}]*)\}/)[1], /border/);
+  assert.match(panelSource, /\.seg button \{[^}]*border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
+  assert.match(panelSource, /\.seg button\.on \{ border-color: color-mix\(in srgb, var\(--A\) 60%, transparent\); color: color-mix\(in srgb, var\(--A\) 40%/);
 });

@@ -97,13 +97,15 @@ export const BASE_STYLE = `
   .alert-line .icon { width: 14px; height: 14px; }
   .bar { height: 4px; border-radius: 3px; background: var(--divider-color, rgba(127,127,127,.25)); overflow: hidden; }
   .bar > div { height: 100%; border-radius: 3px; background: var(--c, var(--al-wait)); transition: width 1s linear; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; cursor: pointer; font: inherit; font-size: 13px;
-         font-weight: 500; padding: 6px 12px; border-radius: 18px; background: var(--secondary-background-color, rgba(127,127,127,.12));
-         color: var(--primary-text-color); min-width: 0; }
-  .btn:hover { background: color-mix(in srgb, var(--c, var(--al-accent)) 14%, var(--secondary-background-color, rgba(127,127,127,.12))); }
+  /* No filled button (ha-* charter): an outline on a see-through face; the padding is 1 px less than before the
+     outline, so the buttons keep their size. */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: inherit; font-size: 13px;
+         font-weight: 500; padding: 5px 11px; border-radius: 18px; box-sizing: border-box; background: transparent;
+         border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--primary-text-color); min-width: 0; }
+  .btn:hover { background: color-mix(in srgb, var(--c, var(--al-accent)) 8%, transparent); border-color: color-mix(in srgb, var(--c, var(--al-accent)) 40%, transparent); }
   .btn .icon { width: 18px; height: 18px; color: var(--c, var(--primary-text-color)); }
-  .btn.primary { background: color-mix(in srgb, var(--c, var(--al-accent)) 16%, transparent); color: ${textColor("var(--c, var(--al-accent))")}; }
-  .btn.primary:hover { background: color-mix(in srgb, var(--c, var(--al-accent)) 24%, transparent); }
+  .btn.primary { border-color: color-mix(in srgb, var(--c, var(--al-accent)) 60%, transparent); color: ${textColor("var(--c, var(--al-accent))")}; }
+  .btn.primary .icon { color: var(--c, var(--al-accent)); }
   .btn.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
   .btn.disabled { opacity: .45; cursor: default; }
   .pad { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
