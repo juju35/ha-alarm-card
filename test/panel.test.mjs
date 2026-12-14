@@ -99,13 +99,36 @@ test("an element given its properties before it is defined still gets them (Home
   await page.close();
 });
 
-test("a mode switched on is sent with its delays (General)", async (t) => {
+// Alarmo replaces the area's whole `modes` map with the one it is sent (#115): every mode goes, as stored.
+test("a mode switched on is sent with its delays, and every other mode as it was (General)", async (t) => {
   if (skip) return t.skip(skip);
   const page = await mount();
   await $(page, '[data-id="mode:armed_vacation"] .tg').click();
   await page.waitForTimeout(50);
   const [c] = await calls(page);
-  assert.deepEqual(c, { kind: "api", path: "alarmo/area", data: { area_id: "home", modes: { armed_vacation: { enabled: true, exit_time: 60, entry_time: 30, trigger_time: 180 } } } });
+  assert.deepEqual(c, {
+    kind: "api",
+    path: "alarmo/area",
+    data: { area_id: "home", modes: { ...alarmo.areas.home.modes, armed_vacation: { enabled: true, exit_time: 60, entry_time: 30, trigger_time: 180 } } },
+  });
+  await page.close();
+});
+
+test("a mode's delays saved keep the other modes and the delays left empty in Alarmo (General, #115)", async (t) => {
+  if (skip) return t.skip(skip);
+  const stored = {
+    armed_away: { enabled: true, exit_time: 60, entry_time: 30, trigger_time: null },
+    armed_home: { enabled: true, exit_time: null, entry_time: null, trigger_time: null },
+    armed_night: { enabled: false, exit_time: 0, entry_time: 15, trigger_time: 120 },
+  };
+  const page = await mount({ data: { areas: { home: { area_id: "home", name: "Home", modes: stored } } } });
+  await $(page, '[data-id="mode:armed_away"] .tx').click();
+  await $(page, '[data-id="mode:armed_away"] [data-f="exit_time"]').fill("45");
+  await $(page, '[data-id="mode:armed_away"] [data-f="exit_time"]').dispatchEvent("change");
+  await $(page, '[data-id="mode:armed_away"] [data-a="mode-save"]').click();
+  await page.waitForTimeout(50);
+  const [c] = await calls(page);
+  assert.deepEqual(c.data, { area_id: "home", modes: { ...stored, armed_away: { ...stored.armed_away, exit_time: 45 } } });
   await page.close();
 });
 
@@ -124,6 +147,30 @@ test("a sensor's editor sends every setting, with the one changed (Sensors)", as
   assert.deepEqual(c.data.modes.sort(), ["armed_away", "armed_home", "armed_night"]);
   assert.equal(c.data.type, "window");
   await page.close();
+});
+
+// Alarmo sets a sensor's groups from every update (none sent: out of them): `group` up to 1.10.19, `groups` since.
+test("a sensor switched off or saved keeps its sensor groups, in the shape of the Alarmo version (Sensors)", async (t) => {
+  if (skip) return t.skip(skip);
+  const eid = "binary_sensor.kitchen_window";
+  const withGroup = (extra) => {
+    const { group: _g, ...s } = alarmo.sensors[eid];
+    return { sensors: { ...alarmo.sensors, [eid]: { ...s, ...extra } } };
+  };
+  for (const [extra, sent] of [
+    [{ group: "g1" }, { group: "g1" }],
+    [{ groups: ["g1", "g2"] }, { groups: ["g1", "g2"] }],
+  ]) {
+    const page = await mount({ tab: "sensors", data: withGroup(extra) });
+    await $(page, `[data-id="sensor:${eid}"] .tg`).first().click();
+    await $(page, `[data-id="sensor:${eid}"] .tx`).click();
+    await $(page, `[data-id="sensor:${eid}"] [data-a="sensor-save"]`).click();
+    await page.waitForTimeout(50);
+    const [off, saved] = await calls(page);
+    assert.deepEqual(off.data, { entity_id: eid, enabled: false, ...sent });
+    for (const k of ["group", "groups"]) assert.deepEqual(saved.data[k], sent[k], k);
+    await page.close();
+  }
 });
 
 test("sensors picked in Add sensors are added with a type from their device class", async (t) => {
@@ -223,6 +270,28 @@ test("a notify entity not loaded while editing stays listed and is saved as an e
   assert.deepEqual(saved.data.actions, [
     { service: "notify.send_message", entity_id: "notify.telegram_parent", data: { title: "", message: "Alarme" } },
   ]);
+  await page.close();
+});
+
+test("an automation saved keeps its other triggers and actions and the first action's other data (Actions)", async (t) => {
+  if (skip) return t.skip(skip);
+  const a5 = {
+    automation_id: "a5", type: "notification", name: "Push", enabled: true,
+    triggers: [{ event: "triggered", area: 0, modes: [] }, { event: "arm_failure", area: 0, modes: [] }],
+    actions: [
+      { service: "notify.mobile_app_phone", data: { title: "Alarm", message: "Triggered", data: { push: { sound: "alarm.caf" } } } },
+      { service: "notify.mobile_app_tablet", data: { title: "Alarm", message: "Triggered" } },
+    ],
+  };
+  const page = await mount({ tab: "actions", data: { automations: { a5 } } });
+  await $(page, '[data-id="auto:a5"] .tx').click();
+  await $(page, '[data-id="auto:a5"] [data-f="message"]').fill("Intrusion");
+  await $(page, '[data-id="auto:a5"] [data-f="message"]').dispatchEvent("change");
+  await $(page, '[data-id="auto:a5"] [data-a="auto-save"]').click();
+  await page.waitForTimeout(50);
+  const [saved] = (await calls(page)).filter((c) => c.path === "alarmo/automations");
+  assert.deepEqual(saved.data.triggers, a5.triggers);
+  assert.deepEqual(saved.data.actions, [{ ...a5.actions[0], data: { ...a5.actions[0].data, message: "Intrusion" } }, a5.actions[1]]);
   await page.close();
 });
 

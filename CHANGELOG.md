@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.1 - 2026-12-14
+
+### Fixes
+- **Alarm panel, arming modes**: switching a mode on or off, or saving its delays (General → Arming modes), no longer removes the other modes of the area — Alarmo replaces the area's whole list of modes with the one it is sent, so the panel now sends every mode as stored, with only the edited one changed; a delay left empty in Alarmo stays empty (#115).
+- **Alarm panel, sensors**: switching a sensor on or off, or saving it, keeps it in its sensor groups (Alarmo takes a sensor out of its groups on any update that does not name them); with Alarmo 1.10.20 a sensor is saved with its `groups` list, which that version expects: it refused the former `group` and the save failed.
+- **Alarm panel, actions**: saving an automation edited in the panel keeps its other triggers and actions and the other data of its first action (push options, for instance), which the panel's editor does not show.
+
 ## 2.2.0 - 2026-12-13
 
 ### Features
