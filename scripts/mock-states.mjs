@@ -107,7 +107,7 @@ entity("siren.outdoor", "off", { friendly_name: "Outdoor siren" }, "zha", 3600);
 const mode = (enabled, exit_time, entry_time, trigger_time = 180) => ({ enabled, exit_time, entry_time, trigger_time });
 const alarmoSensor = (entity_id, type, modes, extra = {}) => ({
   entity_id, type, modes, use_exit_delay: true, use_entry_delay: type === "door" || type === "motion", arm_on_close: false, allow_open: false,
-  always_on: false, trigger_unavailable: false, auto_bypass: false, auto_bypass_modes: [], area: "home", enabled: true, group: null, ...extra,
+  always_on: false, trigger_unavailable: false, auto_bypass: false, auto_bypass_modes: [], area: "home", enabled: true, groups: [], ...extra,
 });
 export const alarmo = {
   config: {
@@ -123,11 +123,11 @@ export const alarmo = {
   },
   sensors: Object.fromEntries(
     [
-      alarmoSensor("binary_sensor.front_door", "door", ["armed_away", "armed_night"]),
-      alarmoSensor("binary_sensor.patio_door", "door", ["armed_away", "armed_night", "armed_home"]),
-      alarmoSensor("binary_sensor.kitchen_window", "window", ["armed_away", "armed_night"], { use_exit_delay: false }),
+      alarmoSensor("binary_sensor.front_door", "door", ["armed_away", "armed_night"], { groups: ["g1"] }),
+      alarmoSensor("binary_sensor.patio_door", "door", ["armed_away", "armed_night", "armed_home"], { groups: ["g1"] }),
+      alarmoSensor("binary_sensor.kitchen_window", "window", ["armed_away", "armed_night"], { use_exit_delay: false, groups: ["g1", "g2"] }),
       alarmoSensor("binary_sensor.bedroom_window", "window", ["armed_away"], { auto_bypass: true, auto_bypass_modes: ["armed_away"] }),
-      alarmoSensor("binary_sensor.hallway_motion", "motion", ["armed_away"]),
+      alarmoSensor("binary_sensor.hallway_motion", "motion", ["armed_away"], { groups: ["g2"] }),
       alarmoSensor("binary_sensor.kitchen_smoke", "environmental", [], { always_on: true, use_exit_delay: false }),
     ].map((s) => [s.entity_id, s]),
   ),
@@ -150,7 +150,10 @@ export const alarmo = {
       triggers: [{ event: "triggered", area: 0, modes: [] }], actions: [{ service: "siren.turn_on", entity_id: "siren.outdoor" }],
     },
   },
-  sensor_groups: {},
+  sensor_groups: {
+    g1: { group_id: "g1", name: "Perimeter", entities: ["binary_sensor.front_door", "binary_sensor.patio_door", "binary_sensor.kitchen_window"], event_count: 2, timeout: 30 },
+    g2: { group_id: "g2", name: "Ground floor", entities: ["binary_sensor.kitchen_window", "binary_sensor.hallway_motion"], event_count: 2, timeout: 60 },
+  },
   entities: [{ entity_id: "alarm_control_panel.alarmo", area_id: "home" }],
 };
 

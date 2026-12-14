@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 - 2026-12-14
+
+### Features
+- **Alarm panel, sensor groups**: a sensor can now be put in several sensor groups from its editor (Alarmo 1.10.20 and later). Its groups show as chips — × takes it out of one — with an **Add to group** chip listing the other groups and **New group…**, which opens a new group popup with the sensor already in it. Before Alarmo 1.10.20 the same field holds the sensor's single group, with **Change group**. The sensor list shows a tag for each group of a sensor.
+- **Alarm panel, sensor groups**: a group needs at least 2 sensors, in the new group popup and in the Sensor groups box. Taking a sensor out of a group of 2 warns, before saving, that Alarmo will delete the group (also in the sensor's Remove confirmation); a group left with fewer sensors than its event count gets its event count lowered to the sensors left, so that it can still trigger.
+
 ## 2.2.1 - 2026-12-14
 
 ### Fixes
