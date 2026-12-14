@@ -280,19 +280,46 @@ export class AlarmCardPanel extends HTMLElement {
   }
 
   // ── API ──
-  async _post(path, data, okText = this._t("saved")) {
+  // One write to Alarmo's API: throws when it fails or refuses.
+  async _api(path, data) {
+    const res = await this._hass.callApi("POST", `alarmo/${path}`, data);
+    if (res && res.success === false) throw new Error(res.error || "error");
+    return res;
+  }
+
+  _errText(err) {
+    return this._t("error", { error: err?.body?.message || err?.message || err });
+  }
+
+  // reload: false when more writes follow, which read Alarmo's data again once they are done (_postAll).
+  async _post(path, data, okText = this._t("saved"), { reload = true } = {}) {
     try {
-      const res = await this._hass.callApi("POST", `alarmo/${path}`, data);
-      if (res && res.success === false) throw new Error(res.error || "error");
+      await this._api(path, data);
       this._flash(okText);
-      await this._load();
+      if (reload) await this._load();
       return true;
     } catch (err) {
-      this._flash(this._t("error", { error: err?.body?.message || err?.message || err }), true);
+      this._flash(this._errText(err), true);
       return false;
     } finally {
       this._render();
     }
+  }
+
+  // Several writes, then Alarmo's data read again once: false (and the error shown) if any of them failed.
+  async _postAll(path, list) {
+    let failed = null;
+    for (const data of list) {
+      try {
+        await this._api(path, data);
+      } catch (err) {
+        failed ??= err;
+      }
+    }
+    await this._load();
+    if (failed) this._flash(this._errText(failed), true);
+    this._render();
+    return !failed;
   }
 
   async _saveSettings(options) {
@@ -341,7 +368,8 @@ export class AlarmCardPanel extends HTMLElement {
     }
     if (el.matches("select[data-gadd]")) {
       const tile = el.closest("[data-id]")?.dataset.id;
-      if (e.type === "change" && el.value && tile) this._grpAdd(tile, el.value);
+      // A change made by the arrow keys or typing on the closed select (Windows, Linux) only browses: Enter adds.
+      if (e.type === "change" && el.value && tile && !el._browsing) this._grpAdd(tile, el.value);
       return;
     }
     if (el.dataset.q !== undefined) {
@@ -360,6 +388,24 @@ export class AlarmCardPanel extends HTMLElement {
   }
 
   _onKey(e) {
+    if (e.target.matches?.("select[data-gadd]")) {
+      const el = e.target;
+      if (e.key === "Enter") {
+        const tile = el.closest("[data-id]")?.dataset.id;
+        if (el.value && tile) {
+          e.preventDefault();
+          this._grpAdd(tile, el.value);
+        }
+        return;
+      }
+      // The keys that change a closed select's value: the change they fire (in this same task) is only browsing.
+      if (!e.altKey && (/^(Arrow|Page)|^(Home|End)$/.test(e.key) || (e.key.length === 1 && e.key !== " "))) {
+        el._browsing = true;
+        setTimeout(() => {
+          el._browsing = false;
+        }, 0);
+      }
+    }
     if (e.key === "Enter" && e.target.closest(".popup") && e.target.tagName === "INPUT") this._popupOk();
     if (e.key === "Escape" && this._popup) {
       this._popup = null;
@@ -629,8 +675,9 @@ export class AlarmCardPanel extends HTMLElement {
   // (a list, replacing every membership) from Alarmo 1.10.20, `group` (a single one) before: the stored ones go back
   // unless the editor changed them.
   _sensorGroups(s, draft = {}) {
-    if (Array.isArray(s.groups)) return { groups: "groups" in draft ? draft.groups : s.groups };
-    return { group: "group" in draft ? draft.group || null : s.group || null };
+    if (Array.isArray(s.groups)) return { groups: this._gMerge(s, draft) };
+    const [g = null] = this._gMerge(s, draft);
+    return { group: g };
   }
 
   // The groups of a sensor as stored (`groups` from Alarmo 1.10.20, `group` before) and as edited.
@@ -638,10 +685,26 @@ export class AlarmCardPanel extends HTMLElement {
     return Array.isArray(s.groups) ? s.groups : s.group ? [s.group] : [];
   }
 
+  // The editor keeps what it changed, not a copy of the groups (Alarmo 1.10.20: `gAdd` / `gRm`; before: the single
+  // `group` picked): applied to the groups as stored now, a membership added elsewhere meanwhile (the Sensor groups
+  // box, a new group) stays, and a group deleted meanwhile is left out.
+  _gMerge(s, d = {}) {
+    const groups = this._d?.groups || {};
+    if (!Array.isArray(s.groups)) {
+      if ("group" in d && (d.group === null || d.group in groups)) return d.group ? [d.group] : [];
+      return this._gIds(s);
+    }
+    const rm = new Set(d.gRm || []);
+    return [...new Set([...s.groups, ...(d.gAdd || [])])].filter((g) => !rm.has(g) && g in groups);
+  }
+
   _gSel(id, s) {
-    const d = this._draft[id] || {};
-    if (Array.isArray(s.groups)) return d.groups ?? s.groups;
-    return "group" in d ? (d.group ? [d.group] : []) : this._gIds(s);
+    return this._gMerge(s, this._draft[id]);
+  }
+
+  // A sensor already in a group (before Alarmo 1.10.20, a sensor is in one group at most).
+  _gGrouped(eid) {
+    return Object.values(this._d?.groups || {}).some((g) => (g.entities || []).includes(eid));
   }
 
   // What Alarmo does to the groups a sensor leaves: one left with fewer than 2 sensors is deleted; another keeps
@@ -665,8 +728,9 @@ export class AlarmCardPanel extends HTMLElement {
     ];
   }
 
-  async _gClamp({ clamped }) {
-    for (const { g, n } of clamped) await this._post("sensor_groups", { group_id: g.group_id, event_count: n });
+  // The event counts lowered for the groups a sensor leaves (see _gLeave).
+  _gClamps({ clamped }) {
+    return clamped.map(({ g, n }) => ({ group_id: g.group_id, event_count: n }));
   }
 
   _act_sensor_enable(id) {
@@ -674,9 +738,12 @@ export class AlarmCardPanel extends HTMLElement {
     this._post("sensors", { entity_id: s.entity_id, enabled: s.enabled === false, ...this._sensorGroups(s) });
   }
 
-  _act_sensor_save(id) {
+  async _act_sensor_save(id) {
+    // A group being created from this editor: its sensors are read again first, or the save would leave it out.
+    if (this._gBusy) return;
     const eid = id.split(":")[1];
-    const s = { ...this._d.sensors[eid], ...(this._draft[id] || {}) };
+    const stored = this._d.sensors[eid];
+    const s = { ...stored, ...(this._draft[id] || {}) };
     const data = {
       entity_id: eid,
       type: s.type,
@@ -690,22 +757,23 @@ export class AlarmCardPanel extends HTMLElement {
       trigger_unavailable: !!s.trigger_unavailable,
       always_on: !!s.always_on,
       area: s.area,
-      ...this._sensorGroups(this._d.sensors[eid], this._draft[id]),
+      ...this._sensorGroups(stored, this._draft[id]),
     };
-    const leave = this._gLeave(eid, this._gIds(this._d.sensors[eid]).filter((g) => !this._gSel(id, this._d.sensors[eid]).includes(g)));
-    this._post("sensors", data).then(async (ok) => {
-      if (!ok) return;
-      await this._gClamp(leave);
-      this._done(id);
-    });
+    const sel = this._gSel(id, stored);
+    const clamps = this._gClamps(this._gLeave(eid, this._gIds(stored).filter((g) => !sel.includes(g))));
+    if (!(await this._post("sensors", data, undefined, { reload: !clamps.length }))) return;
+    // A lowered event count that fails keeps the editor open, with the error.
+    if (clamps.length && !(await this._postAll("sensor_groups", clamps))) return;
+    this._done(id);
   }
 
   _act_sensor_remove(id) {
     const eid = id.split(":")[1];
     const leave = this._gLeave(eid, this._gIds(this._d.sensors[eid]));
+    const clamps = this._gClamps(leave);
     this._confirm(
       this._name(eid),
-      () => this._post("sensors", { entity_id: eid, remove: true }).then((ok) => ok && this._gClamp(leave)),
+      () => this._post("sensors", { entity_id: eid, remove: true }, undefined, { reload: !clamps.length }).then((ok) => ok && clamps.length && this._postAll("sensor_groups", clamps)),
       this._gNotes(leave),
     );
   }
@@ -715,8 +783,10 @@ export class AlarmCardPanel extends HTMLElement {
   _act_grp_rm(id, gid) {
     const s = this._d.sensors[id.split(":")[1]];
     const d = (this._draft[id] ||= {});
-    if (Array.isArray(s.groups)) d.groups = this._gSel(id, s).filter((g) => g !== gid);
-    else d.group = null;
+    if (Array.isArray(s.groups)) {
+      d.gAdd = (d.gAdd || []).filter((g) => g !== gid);
+      if (s.groups.includes(gid)) d.gRm = [...new Set([...(d.gRm || []), gid])];
+    } else d.group = null;
     this._renderPage(true);
   }
 
@@ -731,8 +801,10 @@ export class AlarmCardPanel extends HTMLElement {
       return;
     }
     const d = (this._draft[id] ||= {});
-    if (Array.isArray(s.groups)) d.groups = [...new Set([...this._gSel(id, s), gid])];
-    else d.group = gid;
+    if (Array.isArray(s.groups)) {
+      d.gRm = (d.gRm || []).filter((g) => g !== gid);
+      if (!s.groups.includes(gid)) d.gAdd = [...new Set([...(d.gAdd || []), gid])];
+    } else d.group = gid;
     this._renderPage(true);
   }
 
@@ -744,26 +816,65 @@ export class AlarmCardPanel extends HTMLElement {
     return false;
   }
 
+  // The sensors the new group popup offers: before Alarmo 1.10.20 a sensor is in one group at most, so the sensors
+  // already in a group are not offered.
+  _newGroupCands(p) {
+    const legacy = !Array.isArray(this._d.sensors[p.eid]?.groups);
+    return Object.keys(this._d.sensors).filter((eid) => eid !== p.eid && !(legacy && this._gGrouped(eid)));
+  }
+
+  // The new group popup's Create. Alarmo 1.10.20: the group is created with the sensor in it. Before: the group is
+  // created with the other sensors, then the sensor is moved to it at once (Alarmo takes it out of its former group,
+  // as the popup warned), so that it is never in two groups; the group is removed again if the move fails.
+  // The popup closes only once this succeeded; the sensor's Save waits meanwhile.
   async _newGroupOk(p) {
+    if (this._gBusy) return;
     const g = this._draft["pop-group"] || {};
     const name = String(g.name || "").trim();
-    const entities = [...new Set([p.eid, ...(g.entities || [])])];
-    if (!name || !this._gValid(entities)) return;
-    const before = new Set(Object.keys(this._d.groups || {}));
-    this._popup = null;
-    delete this._draft["pop-group"];
-    const n = Math.max(2, this._num(g.event_count, 2));
-    const ok = await this._post("sensor_groups", { name, entities, timeout: this._num(g.timeout, 0), event_count: Math.min(n, entities.length) });
-    if (!ok) return;
-    // The sensor's pending groups take the new one, so that saving the sensor keeps it in.
-    const gid = Object.keys(this._d.groups || {}).find((k) => !before.has(k));
-    const s = this._d.sensors[p.eid];
-    const d = this._draft[p.sensor];
-    if (gid && s) {
-      if (!Array.isArray(s.groups)) (this._draft[p.sensor] ||= {}).group = gid;
-      else if (d && "groups" in d) d.groups = [...new Set([...d.groups, gid])];
+    if (!name) {
+      this._flash(this._t("pg_name"), true);
+      this._render();
+      return;
     }
-    this._renderPage();
+    const s = this._d.sensors[p.eid];
+    const legacy = !Array.isArray(s?.groups);
+    const cands = new Set(this._newGroupCands(p));
+    const others = [...new Set(g.entities || [])].filter((e) => cands.has(e));
+    const entities = [p.eid, ...others];
+    if (!this._gValid(entities)) return;
+    const n = Math.max(2, this._num(g.event_count, 2));
+    const group = { name, entities: legacy ? others : entities, timeout: this._num(g.timeout, 0), event_count: Math.min(n, entities.length) };
+    const clamps = legacy ? this._gClamps(this._gLeave(p.eid, this._gIds(s))) : [];
+    this._gBusy = p.sensor;
+    this._render();
+    let failed = null;
+    try {
+      const before = new Set(Object.keys(this._d.groups || {}));
+      await this._api("sensor_groups", group);
+      if (legacy) {
+        const now = await this._hass.callWS({ type: "alarmo/sensor_groups" });
+        const gid = Object.keys(now || {}).find((k) => !before.has(k));
+        if (!gid) throw new Error("sensor group not created");
+        try {
+          await this._api("sensors", { entity_id: p.eid, group: gid });
+        } catch (err) {
+          await this._api("sensor_groups", { group_id: gid, remove: true }).catch(() => {});
+          throw err;
+        }
+        if (this._draft[p.sensor]) delete this._draft[p.sensor].group;
+        for (const c of clamps) await this._api("sensor_groups", c).catch((err) => (failed ??= err));
+      }
+      this._popup = null;
+      delete this._draft["pop-group"];
+      if (!failed) this._flash(this._t("saved"));
+    } catch (err) {
+      failed = err;
+    } finally {
+      this._gBusy = null;
+      await this._load();
+      if (failed) this._flash(this._errText(failed), true);
+      this._render();
+    }
   }
 
   async _act_sensors_add() {
@@ -804,7 +915,9 @@ export class AlarmCardPanel extends HTMLElement {
     const g = { ...(this._d.groups[gid] || {}), ...(this._draft[id] || {}) };
     const name = String(g.name || "").trim();
     if (!name || !this._gValid(g.entities)) return;
-    const data = { name, entities: g.entities || [], timeout: this._num(g.timeout, 0), event_count: Math.max(2, this._num(g.event_count, 2)) };
+    const entities = g.entities || [];
+    // As in the new group popup: an event count above the group's sensors could never be reached.
+    const data = { name, entities, timeout: this._num(g.timeout, 0), event_count: Math.min(Math.max(2, this._num(g.event_count, 2)), entities.length) };
     if (gid && gid !== "new") data.group_id = gid;
     this._post("sensor_groups", data).then((ok) => ok && this._done(id));
   }
@@ -1106,11 +1219,19 @@ export class AlarmCardPanel extends HTMLElement {
   _focusKey() {
     const a = this.shadowRoot?.activeElement;
     if (!a) return null;
-    return { id: a.closest("[data-id]")?.dataset.id, f: a.dataset.f, q: a.dataset.q !== undefined, pos: a.selectionStart };
+    // A group added or taken out of a sensor's editor: the focus goes back to its "Add to group" select.
+    const gadd = a.matches("select[data-gadd], .gx");
+    return { id: a.closest("[data-id]")?.dataset.id, f: a.dataset.f, q: a.dataset.q !== undefined, gadd, pos: gadd ? null : a.selectionStart };
   }
 
   _restoreFocus(k) {
-    const sel = k.q ? "[data-q]" : k.f && k.id ? `[data-id="${CSS.escape(k.id)}"] [data-f="${CSS.escape(k.f)}"]` : null;
+    const sel = k.q
+      ? "[data-q]"
+      : k.gadd && k.id
+        ? `[data-id="${CSS.escape(k.id)}"] select[data-gadd]`
+        : k.f && k.id
+          ? `[data-id="${CSS.escape(k.id)}"] [data-f="${CSS.escape(k.f)}"]`
+          : null;
     const el = sel && this.shadowRoot.querySelector(sel);
     if (!el) return;
     el.focus();
@@ -1133,27 +1254,34 @@ export class AlarmCardPanel extends HTMLElement {
         ? `<h3>${pesc(this._t("code_title"))}</h3><p>${pesc(this._t("code_hint"))}</p><input class="txt" type="password" autocomplete="off" ${p.format === "number" ? 'inputmode="numeric"' : ""}>`
         : p.kind === "newgroup"
           ? this._newGroupHtml(p)
-          : `<h3>${pesc(this._t("confirm_delete", { name: p.name }))}</h3>${(p.notes || []).map((n) => `<p class="gwarn">${picon(PI.info)}<span>${pesc(n)}</span></p>`).join("")}`;
+          : `<h3>${pesc(this._t("confirm_delete", { name: p.name }))}</h3>${(p.notes || []).map((n) => `<p class="gwarn" role="status">${picon(PI.info)}<span>${pesc(n)}</span></p>`).join("")}`;
     const ok = p.kind === "confirm" ? this._t("delete") : p.kind === "newgroup" ? this._t("pg_create") : "OK";
     return `<div class="backdrop"><div class="popup${p.kind === "newgroup" ? " wide" : ""}" role="dialog" aria-modal="true">${body}
       <div class="actions"><button class="btn" data-a="popup-cancel">${pesc(this._t("cancel"))}</button>
-      <button class="btn ${p.kind === "confirm" ? "danger" : "acc"}" data-a="popup-ok">${pesc(ok)}</button></div></div></div>`;
+      <button class="btn ${p.kind === "confirm" ? "danger" : "acc"}" data-a="popup-ok"${p.kind === "newgroup" && this._gBusy ? " disabled" : ""}>${pesc(ok)}</button></div></div></div>`;
   }
 
   // The new group popup of a sensor's editor: the sensor is in it (locked), with at least one more to pick.
   _newGroupHtml(p) {
     const id = "pop-group";
     const cur = new Set(this._val(id, "entities", []));
-    const chips = Object.keys(this._d.sensors)
+    const s = this._d.sensors[p.eid];
+    // Before Alarmo 1.10.20 the sensor leaves its group when the new one is created: what that does to it.
+    const warn = Array.isArray(s?.groups)
+      ? ""
+      : this._gNotes(this._gLeave(p.eid, this._gIds(s || {})))
+          .map((n) => `<p class="gwarn" role="status">${picon(PI.info)}<span>${pesc(n)}</span></p>`)
+          .join("");
+    const chips = [p.eid, ...this._newGroupCands(p)]
       .map((eid) =>
         eid === p.eid
-          ? `<span class="mchip c-acc on locked" aria-disabled="true">${pesc(this._name(eid))}</span>`
+          ? `<span class="mchip c-acc on locked" role="button" aria-pressed="true" aria-disabled="true">${pesc(this._name(eid))}</span>`
           : `<button class="mchip c-acc${cur.has(eid) ? " on" : ""}" aria-pressed="${cur.has(eid)}" data-a="chip" data-f="entities" data-v="${pesc(eid)}">${pesc(this._name(eid))}</button>`,
       )
       .join("");
     return `<h3>${pesc(this._t("new_group"))}</h3><p>${pesc(this._t("pg_min"))}</p><div data-id="${id}">${this._txtIn(id, "name", this._t("name"), "", "text", 180)}<div class="frow col"><div class="fl"><b>${pesc(
       this._t("group_sensors"),
-    )}</b></div><div class="chips">${chips}</div></div>${this._numIn(id, "event_count", this._t("event_count"), "", "")}${this._numIn(id, "timeout", this._t("timeout"), "")}</div>`;
+    )}</b></div><div class="chips">${chips}</div>${warn}</div>${this._numIn(id, "event_count", this._t("event_count"), "", "")}${this._numIn(id, "timeout", this._t("timeout"), "")}</div>`;
   }
 
   // Building blocks.
@@ -1221,8 +1349,8 @@ export class AlarmCardPanel extends HTMLElement {
     return `<div class="actions">${b.join("")}</div>`;
   }
 
-  _btn(label, a, { cls = "", v = "", icon = "" } = {}) {
-    return `<button class="btn ${cls}" data-a="${a}" data-v="${pesc(v)}">${icon ? picon(icon) : ""}${pesc(label)}</button>`;
+  _btn(label, a, { cls = "", v = "", icon = "", disabled = false } = {}) {
+    return `<button class="btn ${cls}" data-a="${a}" data-v="${pesc(v)}"${disabled ? " disabled" : ""}>${icon ? picon(icon) : ""}${pesc(label)}</button>`;
   }
 
   _box(title, body, { head = "", hint = "", wide = false } = {}) {
@@ -1390,7 +1518,7 @@ export class AlarmCardPanel extends HTMLElement {
             autoBypass ? this._chips(id, "auto_bypass_modes", this._t("sensor_modes"), "", this._modeOptions(), (m) => this._modeColor(m)) : ""
           }${this._dtg(id, "trigger_unavailable", this._t("trigger_unavailable"))}${this._dtg(id, "always_on", this._t("always_on"), this._t("always_on_hint"))}</div></div>${this._btns(
             this._btn(this._t("remove"), "sensor-remove", { cls: "danger", icon: PI.del }),
-            this._btn(this._t("save"), "sensor-save", { cls: "acc" }),
+            this._btn(this._t("save"), "sensor-save", { cls: "acc", disabled: this._gBusy === id }),
           )}`,
         });
       })
@@ -1455,7 +1583,7 @@ export class AlarmCardPanel extends HTMLElement {
     const addLabel = this._t(change ? "pg_change" : "pg_add");
     const opts = Object.values(groups)
       .filter((g) => !sel.includes(g.group_id))
-      .map((g) => `<option value="${pesc(g.group_id)}">${pesc(g.name)}</option>`)
+      .map((g) => `<option value="${pesc(g.group_id)}">${pesc(g.name || g.group_id)}</option>`)
       .join("");
     const add = `<label class="mchip gadd">${picon(change ? PI.swap : PI.plus)}${pesc(addLabel)}<select data-gadd aria-label="${pesc(addLabel)}"><option value="" selected disabled>${pesc(
       addLabel,
@@ -1465,7 +1593,7 @@ export class AlarmCardPanel extends HTMLElement {
       this._gIds(s).filter((g) => !sel.includes(g)),
     );
     const warn = this._gNotes(leave)
-      .map((n) => `<p class="gwarn">${picon(PI.info)}<span>${pesc(n)}</span></p>`)
+      .map((n) => `<p class="gwarn" role="status">${picon(PI.info)}<span>${pesc(n)}</span></p>`)
       .join("");
     return `<div class="frow col"><div class="fl"><b>${pesc(this._t(legacy ? "group" : "pg_groups"))}</b><small>${pesc(this._t("pg_hint"))}</small></div><div class="chips">${chips}${add}</div>${warn}</div>`;
   }

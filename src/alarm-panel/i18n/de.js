@@ -103,6 +103,7 @@ export default {
   pg_new: "Neue Gruppe…",
   pg_min: "Eine Gruppe braucht mindestens 2 Sensoren.",
   pg_create: "Erstellen",
+  pg_name: "Eine Gruppe braucht einen Namen.",
   pg_remove: "Aus {name} entfernen",
   pg_warn: "{name} wird gelöscht: Alarmo behält eine Gruppe nur mit 2 oder mehr Sensoren.",
   pg_clamp: "{name} behält {n} Sensoren: die Anzahl der Ereignisse sinkt auf {n}, damit sie noch auslösen kann.",

@@ -103,6 +103,7 @@ export default {
   pg_new: "Grup nou…",
   pg_min: "Un grup are nevoie de cel puțin 2 senzori.",
   pg_create: "Creează",
+  pg_name: "Un grup are nevoie de un nume.",
   pg_remove: "Elimină din {name}",
   pg_warn: "{name} va fi șters: Alarmo păstrează un grup doar cu 2 sau mai mulți senzori.",
   pg_clamp: "{name} păstrează {n} senzori: numărul de evenimente scade la {n} ca să poată declanșa în continuare.",

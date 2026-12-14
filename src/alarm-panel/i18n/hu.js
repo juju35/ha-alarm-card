@@ -103,6 +103,7 @@ export default {
   pg_new: "Új csoport…",
   pg_min: "Egy csoportnak legalább 2 érzékelő kell.",
   pg_create: "Létrehozás",
+  pg_name: "Egy csoportnak név kell.",
   pg_remove: "Eltávolítás innen: {name}",
   pg_warn: "{name} törlődik: az Alarmo csak 2 vagy több érzékelővel tart meg egy csoportot.",
   pg_clamp: "{name} érzékelői: {n}. Az események száma {n} lesz, hogy továbbra is riaszthasson.",

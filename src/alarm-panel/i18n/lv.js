@@ -103,6 +103,7 @@ export default {
   pg_new: "Jauna grupa…",
   pg_min: "Grupai vajag vismaz 2 sensorus.",
   pg_create: "Izveidot",
+  pg_name: "Grupai vajag nosaukumu.",
   pg_remove: "Noņemt no {name}",
   pg_warn: "{name} tiks dzēsta: Alarmo patur grupu tikai ar 2 vai vairāk sensoriem.",
   pg_clamp: "{name} paliek {n} sensori: notikumu skaits tiek samazināts līdz {n}, lai grupa joprojām varētu iedarboties.",
