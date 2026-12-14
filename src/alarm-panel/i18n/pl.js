@@ -103,6 +103,7 @@ export default {
   pg_new: "Nowa grupa…",
   pg_min: "Grupa wymaga co najmniej 2 czujników.",
   pg_create: "Utwórz",
+  pg_name: "Grupa wymaga nazwy.",
   pg_remove: "Usuń z {name}",
   pg_warn: "{name} zostanie usunięta: Alarmo zachowuje grupę tylko z 2 lub więcej czujnikami.",
   pg_clamp: "W {name} zostaje czujników: {n}. Liczba zdarzeń spada do {n}, aby grupa nadal mogła wyzwolić.",

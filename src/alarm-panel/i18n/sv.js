@@ -103,6 +103,7 @@ export default {
   pg_new: "Ny grupp…",
   pg_min: "En grupp behöver minst 2 sensorer.",
   pg_create: "Skapa",
+  pg_name: "En grupp behöver ett namn.",
   pg_remove: "Ta bort från {name}",
   pg_warn: "{name} raderas: Alarmo behåller en grupp bara med 2 sensorer eller fler.",
   pg_clamp: "{name} behåller {n} sensorer: antalet händelser sänks till {n} så att den fortfarande kan utlösa.",

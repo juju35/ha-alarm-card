@@ -103,6 +103,7 @@ export default {
   pg_new: "Nouveau groupe…",
   pg_min: "Un groupe doit compter au moins 2 capteurs.",
   pg_create: "Créer",
+  pg_name: "Un groupe doit avoir un nom.",
   pg_remove: "Retirer de {name}",
   pg_warn: "{name} sera supprimé : Alarmo ne garde un groupe qu’avec 2 capteurs ou plus.",
   pg_clamp: "{name} garde {n} capteurs : son nombre d’événements passe à {n} pour qu’il puisse encore déclencher.",

@@ -103,6 +103,7 @@ export default {
   pg_new: "Novo grupo…",
   pg_min: "Um grupo precisa de pelo menos 2 sensores.",
   pg_create: "Criar",
+  pg_name: "Um grupo precisa de um nome.",
   pg_remove: "Remover de {name}",
   pg_warn: "{name} será eliminado: o Alarmo só mantém um grupo com 2 ou mais sensores.",
   pg_clamp: "{name} fica com {n} sensores: o número de eventos desce para {n} para que ainda possa disparar.",

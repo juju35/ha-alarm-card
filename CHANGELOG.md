@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.1 - 2026-12-14
+
+### Fixes
+- **Alarm panel, sensor groups**: before Alarmo 1.10.20, **New group…** moves the sensor to the new group as soon as it is created (warning first about the group it leaves), and offers only sensors in no group yet, so that no sensor is ever in two groups; the new group is removed again if the move fails.
+- **Alarm panel, sensor groups**: saving a sensor keeps the groups it was added to elsewhere while its editor was open (the Sensor groups box, a new group) and leaves out the groups deleted meanwhile.
+- **Alarm panel, sensor groups**: while a new group is being created the sensor's Save waits; the new group popup closes only once the group is created, keeps what was typed when Alarmo refuses it, and asks for a name when it has none.
+- **Alarm panel, sensor groups**: a group saved from the Sensor groups box gets an event count no higher than its sensors; an event count that fails to be lowered after a sensor's save keeps its editor open with the error, and Alarmo's data is read once after these writes.
+- **Alarm panel, accessibility**: the **Add to group** select no longer adds a group while it is browsed with the arrow keys (Enter or a pick from its list adds it), and the focus comes back to it after a group is added or taken out; the group warnings are announced, the new group popup's locked sensor tells it is in and cannot be changed, and a group without a name is listed by its id.
+
 ## 2.3.0 - 2026-12-14
 
 ### Features

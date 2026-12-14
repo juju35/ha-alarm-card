@@ -103,6 +103,7 @@ export default {
   pg_new: "Nová skupina…",
   pg_min: "Skupina potřebuje alespoň 2 senzory.",
   pg_create: "Vytvořit",
+  pg_name: "Skupina potřebuje název.",
   pg_remove: "Odebrat z {name}",
   pg_warn: "{name} bude smazána: Alarmo ponechá skupinu jen se 2 nebo více senzory.",
   pg_clamp: "V {name} zůstává senzorů: {n}. Počet událostí se sníží na {n}, aby se stále mohla spustit.",

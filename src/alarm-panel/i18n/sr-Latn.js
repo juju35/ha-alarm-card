@@ -103,6 +103,7 @@ export default {
   pg_new: "Nova grupa…",
   pg_min: "Grupa mora imati najmanje 2 senzora.",
   pg_create: "Napravi",
+  pg_name: "Grupa mora imati ime.",
   pg_remove: "Ukloni iz {name}",
   pg_warn: "{name} će biti obrisana: Alarmo zadržava grupu samo sa 2 ili više senzora.",
   pg_clamp: "U {name} ostaje senzora: {n}. Broj događaja se smanjuje na {n} da bi i dalje mogla da okine.",
