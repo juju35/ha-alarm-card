@@ -447,6 +447,8 @@ export class AlarmCardPanel extends HTMLElement {
                       : kind === "mqtt"
                         ? d.config?.mqtt
                         : null;
+    // Alarmo 1.10.20 lists a sensor's groups (`groups`): the editor's single group shows the first.
+    if (kind === "sensor" && f === "group" && src && !("group" in src) && Array.isArray(src.groups)) return src.groups[0] ?? null;
     return src?.[f];
   }
 
@@ -535,12 +537,18 @@ export class AlarmCardPanel extends HTMLElement {
     return Number.isFinite(n) ? n : fallback;
   }
 
+  // Alarmo replaces the area's whole `modes` map with the one it is sent: every mode goes with it, as stored (a
+  // delay left empty in Alarmo stays null), and only `mode` takes `patch` (a field cleared in the editor is 0).
   _modePayload(mode, patch = {}) {
-    const m = { ...(this._d.areas[this._curArea()]?.modes?.[mode] || {}), ...patch };
-    return {
-      area_id: this._curArea(),
-      modes: { [mode]: { enabled: !!m.enabled, exit_time: this._num(m.exit_time, 0), entry_time: this._num(m.entry_time, 0), trigger_time: this._num(m.trigger_time, 0) } },
+    const stored = this._d.areas[this._curArea()]?.modes || {};
+    const one = (m, p = {}) => {
+      const num = (f) => (f in p ? this._num(p[f], 0) : this._num(m[f], null));
+      return { enabled: !!("enabled" in p ? p.enabled : m.enabled), exit_time: num("exit_time"), entry_time: num("entry_time"), trigger_time: num("trigger_time") };
     };
+    const modes = {};
+    for (const [k, m] of Object.entries(stored)) modes[k] = one(m || {}, k === mode ? patch : {});
+    if (!(mode in modes)) modes[mode] = one({}, patch);
+    return { area_id: this._curArea(), modes };
   }
 
   _act_mode_enable(id) {
@@ -614,9 +622,17 @@ export class AlarmCardPanel extends HTMLElement {
     this._post("config", this._mqttPayload(this._draft[id] || {})).then((ok) => ok && this._done(id));
   }
 
+  // Alarmo sets a sensor's group membership from every update it gets (none sent: out of its groups), as `groups`
+  // (a list) from Alarmo 1.10.20, `group` before: the stored one goes back unless `group` was picked in the editor.
+  _sensorGroups(s, draft = {}) {
+    const multi = Array.isArray(s.groups);
+    if (!("group" in draft)) return multi ? { groups: s.groups } : { group: s.group || null };
+    return multi ? { groups: draft.group ? [draft.group] : [] } : { group: draft.group || null };
+  }
+
   _act_sensor_enable(id) {
     const s = this._d.sensors[id.split(":")[1]];
-    this._post("sensors", { entity_id: s.entity_id, enabled: s.enabled === false });
+    this._post("sensors", { entity_id: s.entity_id, enabled: s.enabled === false, ...this._sensorGroups(s) });
   }
 
   _act_sensor_save(id) {
@@ -635,7 +651,7 @@ export class AlarmCardPanel extends HTMLElement {
       trigger_unavailable: !!s.trigger_unavailable,
       always_on: !!s.always_on,
       area: s.area,
-      group: s.group || null,
+      ...this._sensorGroups(this._d.sensors[eid], this._draft[id]),
     };
     this._post("sensors", data).then((ok) => ok && this._done(id));
   }
@@ -764,11 +780,23 @@ export class AlarmCardPanel extends HTMLElement {
     return { type, name: name || `${this._name(entity)} · ${this._t(`ev_${event}`)}`, triggers: [trigger], actions: [{ service, entity_id: entity }] };
   }
 
+  // Alarmo replaces an automation's triggers and actions with the lists it is sent, and the editor shows only the
+  // first of each: the others go back as stored, and the first action keeps its other data (push actions, a
+  // target…) while its service and entity are unchanged.
+  _autoKept(a, data) {
+    if (!a) return {};
+    const [tr] = data.triggers;
+    const [ac] = data.actions;
+    const old = a.actions?.[0];
+    if (old?.data && old.service === ac.service && (old.entity_id || "") === (ac.entity_id || "")) ac.data = { ...old.data, ...(ac.data || {}) };
+    return { triggers: [tr, ...(a.triggers || []).slice(1)], actions: [ac, ...(a.actions || []).slice(1)] };
+  }
+
   _act_auto_save(id, type) {
     const [kind, aid] = id.split(":");
     const data = this._autoPayload(id, type);
     if (!data) return;
-    if (kind === "auto") data.automation_id = aid;
+    if (kind === "auto") Object.assign(data, { automation_id: aid }, this._autoKept(this._d.automations[aid], data));
     else data.enabled = true;
     this._post("automations", data).then((ok) => ok && this._done(id));
   }
