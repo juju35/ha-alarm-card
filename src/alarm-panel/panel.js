@@ -339,6 +339,11 @@ export class AlarmCardPanel extends HTMLElement {
       if (e.type === "change") this._act_set(null, el.dataset.v, el);
       return;
     }
+    if (el.matches("select[data-gadd]")) {
+      const tile = el.closest("[data-id]")?.dataset.id;
+      if (e.type === "change" && el.value && tile) this._grpAdd(tile, el.value);
+      return;
+    }
     if (el.dataset.q !== undefined) {
       this._query = el.value;
       if (e.type === "input") {
@@ -447,8 +452,6 @@ export class AlarmCardPanel extends HTMLElement {
                       : kind === "mqtt"
                         ? d.config?.mqtt
                         : null;
-    // Alarmo 1.10.20 lists a sensor's groups (`groups`): the editor's single group shows the first.
-    if (kind === "sensor" && f === "group" && src && !("group" in src) && Array.isArray(src.groups)) return src.groups[0] ?? null;
     return src?.[f];
   }
 
@@ -517,11 +520,11 @@ export class AlarmCardPanel extends HTMLElement {
       this._popup = null;
       this._render();
       p.run();
-    }
+    } else if (p.kind === "newgroup") this._newGroupOk(p);
   }
 
-  _confirm(name, run) {
-    this._popup = { kind: "confirm", name, run };
+  _confirm(name, run, notes = []) {
+    this._popup = { kind: "confirm", name, run, notes };
     this._render();
   }
 
@@ -623,11 +626,47 @@ export class AlarmCardPanel extends HTMLElement {
   }
 
   // Alarmo sets a sensor's group membership from every update it gets (none sent: out of its groups), as `groups`
-  // (a list) from Alarmo 1.10.20, `group` before: the stored one goes back unless `group` was picked in the editor.
+  // (a list, replacing every membership) from Alarmo 1.10.20, `group` (a single one) before: the stored ones go back
+  // unless the editor changed them.
   _sensorGroups(s, draft = {}) {
-    const multi = Array.isArray(s.groups);
-    if (!("group" in draft)) return multi ? { groups: s.groups } : { group: s.group || null };
-    return multi ? { groups: draft.group ? [draft.group] : [] } : { group: draft.group || null };
+    if (Array.isArray(s.groups)) return { groups: "groups" in draft ? draft.groups : s.groups };
+    return { group: "group" in draft ? draft.group || null : s.group || null };
+  }
+
+  // The groups of a sensor as stored (`groups` from Alarmo 1.10.20, `group` before) and as edited.
+  _gIds(s) {
+    return Array.isArray(s.groups) ? s.groups : s.group ? [s.group] : [];
+  }
+
+  _gSel(id, s) {
+    const d = this._draft[id] || {};
+    if (Array.isArray(s.groups)) return d.groups ?? s.groups;
+    return "group" in d ? (d.group ? [d.group] : []) : this._gIds(s);
+  }
+
+  // What Alarmo does to the groups a sensor leaves: one left with fewer than 2 sensors is deleted; another keeps
+  // its event count, lowered here to the sensors left in it (one needing more could never trigger).
+  _gLeave(eid, gids) {
+    const out = { deleted: [], clamped: [] };
+    for (const gid of gids) {
+      const g = this._d.groups?.[gid];
+      if (!g) continue;
+      const left = (g.entities || []).filter((e) => e !== eid).length;
+      if (left < 2) out.deleted.push(g);
+      else if (Number(g.event_count) > left) out.clamped.push({ g, n: left });
+    }
+    return out;
+  }
+
+  _gNotes({ deleted, clamped }) {
+    return [
+      ...deleted.map((g) => this._t("pg_warn", { name: g.name || g.group_id })),
+      ...clamped.map(({ g, n }) => this._t("pg_clamp", { name: g.name || g.group_id, n })),
+    ];
+  }
+
+  async _gClamp({ clamped }) {
+    for (const { g, n } of clamped) await this._post("sensor_groups", { group_id: g.group_id, event_count: n });
   }
 
   _act_sensor_enable(id) {
@@ -653,12 +692,78 @@ export class AlarmCardPanel extends HTMLElement {
       area: s.area,
       ...this._sensorGroups(this._d.sensors[eid], this._draft[id]),
     };
-    this._post("sensors", data).then((ok) => ok && this._done(id));
+    const leave = this._gLeave(eid, this._gIds(this._d.sensors[eid]).filter((g) => !this._gSel(id, this._d.sensors[eid]).includes(g)));
+    this._post("sensors", data).then(async (ok) => {
+      if (!ok) return;
+      await this._gClamp(leave);
+      this._done(id);
+    });
   }
 
   _act_sensor_remove(id) {
     const eid = id.split(":")[1];
-    this._confirm(this._name(eid), () => this._post("sensors", { entity_id: eid, remove: true }));
+    const leave = this._gLeave(eid, this._gIds(this._d.sensors[eid]));
+    this._confirm(
+      this._name(eid),
+      () => this._post("sensors", { entity_id: eid, remove: true }).then((ok) => ok && this._gClamp(leave)),
+      this._gNotes(leave),
+    );
+  }
+
+  // The editor's groups: a chip's × takes the sensor out of one, the "Add to group" select puts it in one (Alarmo
+  // 1.10.20) or moves it to one (before), "New group…" opens the new group popup.
+  _act_grp_rm(id, gid) {
+    const s = this._d.sensors[id.split(":")[1]];
+    const d = (this._draft[id] ||= {});
+    if (Array.isArray(s.groups)) d.groups = this._gSel(id, s).filter((g) => g !== gid);
+    else d.group = null;
+    this._renderPage(true);
+  }
+
+  _grpAdd(id, gid) {
+    const eid = id.split(":")[1];
+    const s = this._d.sensors[eid];
+    if (gid === "__new") {
+      this._draft["pop-group"] = { name: "", entities: [eid], event_count: 2, timeout: 10 };
+      this._popup = { kind: "newgroup", eid, sensor: id };
+      this._render();
+      this.shadowRoot.querySelector(".popup input")?.focus();
+      return;
+    }
+    const d = (this._draft[id] ||= {});
+    if (Array.isArray(s.groups)) d.groups = [...new Set([...this._gSel(id, s), gid])];
+    else d.group = gid;
+    this._renderPage(true);
+  }
+
+  // A group needs 2 sensors or more: Alarmo deletes one left with fewer.
+  _gValid(entities) {
+    if ((entities || []).length >= 2) return true;
+    this._flash(this._t("pg_min"), true);
+    this._render();
+    return false;
+  }
+
+  async _newGroupOk(p) {
+    const g = this._draft["pop-group"] || {};
+    const name = String(g.name || "").trim();
+    const entities = [...new Set([p.eid, ...(g.entities || [])])];
+    if (!name || !this._gValid(entities)) return;
+    const before = new Set(Object.keys(this._d.groups || {}));
+    this._popup = null;
+    delete this._draft["pop-group"];
+    const n = Math.max(2, this._num(g.event_count, 2));
+    const ok = await this._post("sensor_groups", { name, entities, timeout: this._num(g.timeout, 0), event_count: Math.min(n, entities.length) });
+    if (!ok) return;
+    // The sensor's pending groups take the new one, so that saving the sensor keeps it in.
+    const gid = Object.keys(this._d.groups || {}).find((k) => !before.has(k));
+    const s = this._d.sensors[p.eid];
+    const d = this._draft[p.sensor];
+    if (gid && s) {
+      if (!Array.isArray(s.groups)) (this._draft[p.sensor] ||= {}).group = gid;
+      else if (d && "groups" in d) d.groups = [...new Set([...d.groups, gid])];
+    }
+    this._renderPage();
   }
 
   async _act_sensors_add() {
@@ -698,7 +803,7 @@ export class AlarmCardPanel extends HTMLElement {
     const gid = id.split(":")[1];
     const g = { ...(this._d.groups[gid] || {}), ...(this._draft[id] || {}) };
     const name = String(g.name || "").trim();
-    if (!name) return;
+    if (!name || !this._gValid(g.entities)) return;
     const data = { name, entities: g.entities || [], timeout: this._num(g.timeout, 0), event_count: Math.max(2, this._num(g.event_count, 2)) };
     if (gid && gid !== "new") data.group_id = gid;
     this._post("sensor_groups", data).then((ok) => ok && this._done(id));
@@ -1026,10 +1131,29 @@ export class AlarmCardPanel extends HTMLElement {
     const body =
       p.kind === "code"
         ? `<h3>${pesc(this._t("code_title"))}</h3><p>${pesc(this._t("code_hint"))}</p><input class="txt" type="password" autocomplete="off" ${p.format === "number" ? 'inputmode="numeric"' : ""}>`
-        : `<h3>${pesc(this._t("confirm_delete", { name: p.name }))}</h3>`;
-    return `<div class="backdrop"><div class="popup" role="dialog" aria-modal="true">${body}
+        : p.kind === "newgroup"
+          ? this._newGroupHtml(p)
+          : `<h3>${pesc(this._t("confirm_delete", { name: p.name }))}</h3>${(p.notes || []).map((n) => `<p class="gwarn">${picon(PI.info)}<span>${pesc(n)}</span></p>`).join("")}`;
+    const ok = p.kind === "confirm" ? this._t("delete") : p.kind === "newgroup" ? this._t("pg_create") : "OK";
+    return `<div class="backdrop"><div class="popup${p.kind === "newgroup" ? " wide" : ""}" role="dialog" aria-modal="true">${body}
       <div class="actions"><button class="btn" data-a="popup-cancel">${pesc(this._t("cancel"))}</button>
-      <button class="btn ${p.kind === "confirm" ? "danger" : "acc"}" data-a="popup-ok">${pesc(p.kind === "confirm" ? this._t("delete") : "OK")}</button></div></div></div>`;
+      <button class="btn ${p.kind === "confirm" ? "danger" : "acc"}" data-a="popup-ok">${pesc(ok)}</button></div></div></div>`;
+  }
+
+  // The new group popup of a sensor's editor: the sensor is in it (locked), with at least one more to pick.
+  _newGroupHtml(p) {
+    const id = "pop-group";
+    const cur = new Set(this._val(id, "entities", []));
+    const chips = Object.keys(this._d.sensors)
+      .map((eid) =>
+        eid === p.eid
+          ? `<span class="mchip c-acc on locked" aria-disabled="true">${pesc(this._name(eid))}</span>`
+          : `<button class="mchip c-acc${cur.has(eid) ? " on" : ""}" aria-pressed="${cur.has(eid)}" data-a="chip" data-f="entities" data-v="${pesc(eid)}">${pesc(this._name(eid))}</button>`,
+      )
+      .join("");
+    return `<h3>${pesc(this._t("new_group"))}</h3><p>${pesc(this._t("pg_min"))}</p><div data-id="${id}">${this._txtIn(id, "name", this._t("name"), "", "text", 180)}<div class="frow col"><div class="fl"><b>${pesc(
+      this._t("group_sensors"),
+    )}</b></div><div class="chips">${chips}</div></div>${this._numIn(id, "event_count", this._t("event_count"), "", "")}${this._numIn(id, "timeout", this._t("timeout"), "")}</div>`;
   }
 
   // Building blocks.
@@ -1038,7 +1162,7 @@ export class AlarmCardPanel extends HTMLElement {
     return `<div class="tile${open ? " open" : ""}" data-id="${pesc(id)}">
       <div class="trow"${body ? ` data-a="toggle-tile" role="button" tabindex="0" aria-expanded="${open}"` : ""}><div class="ti ${c}">${picon(icon)}</div>
         <div class="tx ${c}"><div class="tn">${pesc(name)}</div><div class="ts${lineMuted ? " muted" : ""}">${pesc(line)}</div>${
-          tags.length ? `<div class="mini-tags">${tags.map((t) => `<span class="tag">${pesc(t)}</span>`).join("")}</div>` : ""
+          tags.length ? `<div class="mini-tags">${tags.map((t) => (typeof t === "object" ? `<span class="tag g">${picon(PI.group)}${pesc(t.g)}</span>` : `<span class="tag">${pesc(t)}</span>`)).join("")}</div>` : ""
         }${pill ? `<span class="pill inline ${pillC}"><span class="dot"></span>${pesc(pill)}</span>` : ""}</div>
         ${pill ? `<span class="pill side ${pillC}"><span class="dot"></span>${pesc(pill)}</span>` : ""}${right}${body ? `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="${PI.chev}"/></svg>` : ""}</div>
       ${body && open ? `<div class="tbody">${body}</div>` : ""}</div>`;
@@ -1230,7 +1354,6 @@ export class AlarmCardPanel extends HTMLElement {
       .sort((a, b) => this._name(a.entity_id).localeCompare(this._name(b.entity_id)));
     const typeOpts = SENSOR_TYPES.map((t) => [t, this._t(`ty_${t}`)]);
     const areaOpts = Object.values(this._d.areas).map((a) => [a.area_id, a.name]);
-    const groupOpts = [["", this._t("none")], ...Object.values(groups).map((g) => [g.group_id, g.name])];
     const tiles = sensors
       .map((s) => {
         const id = `sensor:${s.entity_id}`;
@@ -1243,6 +1366,7 @@ export class AlarmCardPanel extends HTMLElement {
           ...(s.use_entry_delay ? [this._t("f_entry")] : (s.modes || []).length ? [this._t("f_immediate")] : []),
           ...(s.auto_bypass ? [this._t("f_bypass")] : []),
           ...(s.trigger_unavailable ? [this._t("f_unavailable")] : []),
+          ...this._gIds(s).map((g) => ({ g: groups[g]?.name || g })),
         ];
         const autoBypass = this._val(id, "auto_bypass", false);
         return this._tile(id, {
@@ -1254,12 +1378,7 @@ export class AlarmCardPanel extends HTMLElement {
           pillC,
           tags,
           right: this._tg(s.enabled !== false, "sensor-enable", "", this._name(s.entity_id)),
-          body: `<div class="two"><div>${this._sel(id, "type", this._t("type"), typeOpts)}${areaOpts.length > 1 ? this._sel(id, "area", this._t("area"), areaOpts) : ""}${this._sel(
-            id,
-            "group",
-            this._t("group"),
-            groupOpts,
-          )}${this._chips(id, "modes", this._t("sensor_modes"), this._t("sensor_modes_hint"), this._modeOptions(), (m) => this._modeColor(m))}</div><div>${this._dtg(
+          body: `<div class="two"><div>${this._sel(id, "type", this._t("type"), typeOpts)}${areaOpts.length > 1 ? this._sel(id, "area", this._t("area"), areaOpts) : ""}${this._groupField(id, s, groups)}${this._chips(id, "modes", this._t("sensor_modes"), this._t("sensor_modes_hint"), this._modeOptions(), (m) => this._modeColor(m))}</div><div>${this._dtg(
             id,
             "use_exit_delay",
             this._t("use_exit_delay"),
@@ -1318,13 +1437,46 @@ export class AlarmCardPanel extends HTMLElement {
       </div>`;
   }
 
+  // A sensor's groups: accent chips (× takes it out) and a dashed chip over a native select to add it to one (to
+  // change its single group before Alarmo 1.10.20), with what leaving a group does to it.
+  _groupField(id, s, groups) {
+    const legacy = !Array.isArray(s.groups);
+    const sel = this._gSel(id, s);
+    const name = (g) => groups[g]?.name || g;
+    const chips = sel
+      .map(
+        (g) =>
+          `<span class="mchip c-acc on gchip">${picon(PI.group)}${pesc(name(g))}<button class="gx" data-a="grp-rm" data-v="${pesc(g)}" aria-label="${pesc(
+            this._t("pg_remove", { name: name(g) }),
+          )}">${picon(PI.close)}</button></span>`,
+      )
+      .join("");
+    const change = legacy && sel.length;
+    const addLabel = this._t(change ? "pg_change" : "pg_add");
+    const opts = Object.values(groups)
+      .filter((g) => !sel.includes(g.group_id))
+      .map((g) => `<option value="${pesc(g.group_id)}">${pesc(g.name)}</option>`)
+      .join("");
+    const add = `<label class="mchip gadd">${picon(change ? PI.swap : PI.plus)}${pesc(addLabel)}<select data-gadd aria-label="${pesc(addLabel)}"><option value="" selected disabled>${pesc(
+      addLabel,
+    )}</option>${opts}<option value="__new">${pesc(this._t("pg_new"))}</option></select></label>`;
+    const leave = this._gLeave(
+      s.entity_id,
+      this._gIds(s).filter((g) => !sel.includes(g)),
+    );
+    const warn = this._gNotes(leave)
+      .map((n) => `<p class="gwarn">${picon(PI.info)}<span>${pesc(n)}</span></p>`)
+      .join("");
+    return `<div class="frow col"><div class="fl"><b>${pesc(this._t(legacy ? "group" : "pg_groups"))}</b><small>${pesc(this._t("pg_hint"))}</small></div><div class="chips">${chips}${add}</div>${warn}</div>`;
+  }
+
   _groupTile(id, g, fresh = false) {
     const sensorOpts = Object.keys(this._d.sensors).map((eid) => [eid, this._name(eid)]);
     const body =
       this._txtIn(id, "name", this._t("name")) +
       this._numIn(id, "event_count", this._t("event_count"), "", "") +
       this._numIn(id, "timeout", this._t("timeout"), "") +
-      this._chips(id, "entities", this._t("group_sensors"), "", sensorOpts) +
+      this._chips(id, "entities", this._t("group_sensors"), this._t("pg_min"), sensorOpts) +
       this._btns(
         fresh ? this._btn(this._t("cancel"), "close-new", { v: id }) : this._btn(this._t("delete"), "group-delete", { cls: "danger", icon: PI.del }),
         this._btn(this._t("save"), "group-save", { cls: "acc" }),
@@ -1993,6 +2145,19 @@ export const PANEL_STYLE = `
   .mchip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--divider-color); color: var(--secondary-text-color); }
   .mchip.on { color: color-mix(in srgb, var(--c) 45%, var(--primary-text-color)); background: color-mix(in srgb, var(--c) 14%, transparent); border-color: color-mix(in srgb, var(--c) 45%, transparent); }
   .mchip:focus-visible { outline: 2px solid var(--primary-color); }
+  .tag.g { display: inline-flex; align-items: center; gap: 3px; }
+  .tag.g .icon { width: 11px; height: 11px; }
+  .gchip { cursor: default; padding-right: 4px; } .gchip > .icon { width: 14px; height: 14px; }
+  .gx { all: unset; cursor: pointer; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; }
+  .gx .icon { width: 13px; height: 13px; } .gx:hover { background: color-mix(in srgb, var(--c) 18%, transparent); } .gx:focus-visible { outline: 2px solid var(--primary-color); }
+  .gadd { position: relative; border-style: dashed; } .gadd .icon { width: 14px; height: 14px; }
+  .gadd select { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; font-size: 16px; -webkit-appearance: none; appearance: none; }
+  .gadd:focus-within { outline: 2px solid var(--primary-color); }
+  .gwarn { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0 0; font-size: 12px; color: color-mix(in srgb, var(--al-home) 70%, var(--primary-text-color)); }
+  .popup .gwarn { font-size: 12.5px; color: color-mix(in srgb, var(--al-home) 70%, var(--primary-text-color)); }
+  .gwarn .icon { width: 15px; height: 15px; flex: none; color: var(--al-home); margin-top: 1px; }
+  .mchip.locked { cursor: default; }
+  .popup.wide { width: min(92%, 420px); max-height: 86vh; overflow: auto; } .popup .frow .txt { font-size: 13px; }
   .mini-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
   .tag { font-size: 10.5px; padding: 1px 6px; border-radius: 8px; background: color-mix(in srgb, var(--secondary-text-color) 14%, transparent); color: var(--secondary-text-color); }
   /* Buttons: never filled (ha-* charter), an outline on a see-through face, as on the cards; 1 px less padding for the outline. */

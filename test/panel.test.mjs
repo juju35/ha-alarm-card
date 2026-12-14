@@ -154,7 +154,7 @@ test("a sensor switched off or saved keeps its sensor groups, in the shape of th
   if (skip) return t.skip(skip);
   const eid = "binary_sensor.kitchen_window";
   const withGroup = (extra) => {
-    const { group: _g, ...s } = alarmo.sensors[eid];
+    const { group: _g, groups: _gs, ...s } = alarmo.sensors[eid];
     return { sensors: { ...alarmo.sensors, [eid]: { ...s, ...extra } } };
   };
   for (const [extra, sent] of [
@@ -171,6 +171,129 @@ test("a sensor switched off or saved keeps its sensor groups, in the shape of th
     for (const k of ["group", "groups"]) assert.deepEqual(saved.data[k], sent[k], k);
     await page.close();
   }
+});
+
+// The editor's groups (Alarmo 1.10.20): `groups` is the sensor's whole membership, sent as edited.
+const K = "binary_sensor.kitchen_window";
+const openSensor = async (page, eid = K) => {
+  await $(page, `[data-id="sensor:${eid}"] .tx`).click();
+  return (sel) => $(page, `[data-id="sensor:${eid}"] ${sel}`);
+};
+const SIX = (n) => ["front_door", "patio_door", "kitchen_window", "bedroom_window", "hallway_motion", "kitchen_smoke"].slice(0, n).map((x) => `binary_sensor.${x}`);
+const withGroups = (groups, legacy = false) => {
+  const sensors = structuredClone(alarmo.sensors);
+  for (const s of Object.values(sensors)) {
+    const ids = Object.values(groups).filter((g) => g.entities.includes(s.entity_id)).map((g) => g.group_id);
+    delete s.groups;
+    if (legacy) s.group = ids[0] || null;
+    else s.groups = ids;
+  }
+  return { sensors, sensor_groups: groups };
+};
+
+test("a sensor's groups show as chips and tags; one added and one removed are sent as its groups list (Sensors)", async (t) => {
+  if (skip) return t.skip(skip);
+  const groups = {
+    ...alarmo.sensor_groups,
+    g3: { group_id: "g3", name: "Upstairs", entities: ["binary_sensor.bedroom_window", "binary_sensor.hallway_motion"], event_count: 2, timeout: 60 },
+  };
+  const page = await mount({ tab: "sensors", data: withGroups(groups) });
+  assert.deepEqual(await $(page, `[data-id="sensor:${K}"] .tag.g`).allTextContents(), ["Perimeter", "Ground floor"]);
+  const q = await openSensor(page);
+  assert.deepEqual(await q(".gchip").allTextContents(), ["Perimeter", "Ground floor"]);
+  assert.deepEqual(await q("select[data-gadd] option").allTextContents(), ["Add to group", "Upstairs", "New group…"]);
+  await q("select[data-gadd]").selectOption("g3");
+  await q('[data-a="grp-rm"][data-v="g1"]').click();
+  assert.deepEqual(await q(".gchip").allTextContents(), ["Ground floor", "Upstairs"]);
+  assert.equal(await q(".gwarn").count(), 0);
+  await q('[data-a="sensor-save"]').click();
+  await page.waitForTimeout(50);
+  const [c] = await calls(page);
+  assert.deepEqual(c.data.groups, ["g2", "g3"]);
+  assert.equal("group" in c.data, false);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("before Alarmo 1.10.20 a sensor has one group: Change group sends `group` (Sensors)", async (t) => {
+  if (skip) return t.skip(skip);
+  const page = await mount({ tab: "sensors", data: withGroups(alarmo.sensor_groups, true) });
+  const q = await openSensor(page);
+  assert.equal(await q(".frow.col .fl b").first().textContent(), "Group");
+  assert.deepEqual(await q(".gchip").allTextContents(), ["Perimeter"]);
+  assert.match(await q(".gadd").textContent(), /Change group/);
+  await q("select[data-gadd]").selectOption("g2");
+  assert.deepEqual(await q(".gchip").allTextContents(), ["Ground floor"]);
+  await q('[data-a="sensor-save"]').click();
+  await page.waitForTimeout(50);
+  const [c] = await calls(page);
+  assert.equal(c.data.group, "g2");
+  assert.equal("groups" in c.data, false);
+  await page.close();
+});
+
+test("leaving a group of 2 sensors warns it will be deleted, also in the Remove confirmation (Sensors)", async (t) => {
+  if (skip) return t.skip(skip);
+  const page = await mount({ tab: "sensors" });
+  const q = await openSensor(page);
+  await q('[data-a="grp-rm"][data-v="g2"]').click();
+  assert.deepEqual(await q(".gwarn").allTextContents(), ["Ground floor will be deleted: Alarmo keeps a group only with 2 sensors or more."]);
+  await q('[data-a="sensor-remove"]').click();
+  assert.deepEqual(await $(page, ".popup .gwarn").allTextContents(), ["Ground floor will be deleted: Alarmo keeps a group only with 2 sensors or more."]);
+  await page.close();
+});
+
+test("a group left with fewer sensors than its event count gets its event count lowered (Sensors)", async (t) => {
+  if (skip) return t.skip(skip);
+  const groups = { g1: { group_id: "g1", name: "Perimeter", entities: SIX(3), event_count: 3, timeout: 30 } };
+  const page = await mount({ tab: "sensors", data: withGroups(groups) });
+  const q = await openSensor(page);
+  await q('[data-a="grp-rm"][data-v="g1"]').click();
+  assert.match(await q(".gwarn").textContent(), /Perimeter keeps 2 sensors: its event count is lowered to 2/);
+  await q('[data-a="sensor-save"]').click();
+  await page.waitForTimeout(100);
+  const [saved, clamp] = await calls(page);
+  assert.deepEqual(saved.data.groups, []);
+  assert.deepEqual(clamp, { kind: "api", path: "alarmo/sensor_groups", data: { group_id: "g1", event_count: 2 } });
+  // Removing the sensor does the same.
+  await page.evaluate(() => (window.calls = []));
+  await openSensor(page);
+  await q('[data-a="sensor-remove"]').click();
+  assert.match(await $(page, ".popup .gwarn").textContent(), /lowered to 2/);
+  await $(page, '[data-a="popup-ok"]').click();
+  await page.waitForTimeout(100);
+  const [removed, clamp2] = await calls(page);
+  assert.deepEqual(removed.data, { entity_id: K, remove: true });
+  assert.deepEqual(clamp2.data, { group_id: "g1", event_count: 2 });
+  await page.close();
+});
+
+test("a group needs at least 2 sensors: the new group popup and the Sensor groups editor refuse fewer (Sensors)", async (t) => {
+  if (skip) return t.skip(skip);
+  const page = await mount({ tab: "sensors" });
+  const q = await openSensor(page);
+  await q("select[data-gadd]").selectOption("__new");
+  assert.equal(await $(page, ".popup .locked").textContent(), "Kitchen window");
+  await $(page, '.popup [data-f="name"]').fill("Back of house");
+  await $(page, '[data-a="popup-ok"]').click();
+  await page.waitForTimeout(50);
+  assert.deepEqual(await calls(page), []);
+  assert.match(await $(page, ".toast").textContent(), /at least 2 sensors/);
+  await $(page, '.popup [data-a="chip"][data-v="binary_sensor.patio_door"]').click();
+  await $(page, '[data-a="popup-ok"]').click();
+  await page.waitForTimeout(50);
+  const [c] = await calls(page);
+  assert.deepEqual(c.data, { name: "Back of house", entities: [K, "binary_sensor.patio_door"], timeout: 10, event_count: 2 });
+  assert.equal(await $(page, ".popup").count(), 0);
+  // The Sensor groups box: a group cut down to 1 sensor is not saved.
+  await page.evaluate(() => (window.calls = []));
+  await $(page, '[data-id="group:g2"] .tx').click();
+  await $(page, '[data-id="group:g2"] [data-a="chip"][data-v="binary_sensor.hallway_motion"]').click();
+  await $(page, '[data-id="group:g2"] [data-a="group-save"]').click();
+  await page.waitForTimeout(50);
+  assert.deepEqual(await calls(page), []);
+  assert.deepEqual(page.errors, []);
+  await page.close();
 });
 
 test("sensors picked in Add sensors are added with a type from their device class", async (t) => {
