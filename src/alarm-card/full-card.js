@@ -2,7 +2,8 @@
 // Full card
 // ---------------------------------------------------------------------------
 import { ICONS } from "./header.js";
-import { BUTTON_ACTIONS, BUTTON_RUNS, SCENE_STYLE, SENSOR_KIND, STRUT, CHANGED_BY_STATES, activityChangedBy, activityEntries, ago, esc, firstPanel, hour12Of, intlLang, normalize, parseTime, shield, stateClass, svgIcon } from "./helpers.js";
+import { BUTTON_ACTIONS, BUTTON_RUNS, LOCK_MOVING, LOCK_OPEN, LOCK_UNSAFE, SCENE_STYLE, SENSOR_KIND, STRUT, CHANGED_BY_STATES, activityChangedBy, activityEntries, ago, esc, firstPanel, hour12Of, intlLang, normalize, parseTime, shield, stateClass, svgIcon } from "./helpers.js";
+import { alLockPicture } from "./lock-pictures.js";
 import { BASE_STYLE, textColor } from "./styles.js";
 import { AlarmBase } from "./base.js";
 
@@ -79,6 +80,23 @@ export const FULL_STYLE = `
   .btn-act:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 1px; }
   .btn-act[disabled] { cursor: default; opacity: .5; }
   .btn-act .icon { width: 18px; height: 18px; }
+  .lock-rows { display: flex; flex-direction: column; gap: 6px; }
+  .lock-row { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px 4px 6px; border-radius: 10px; min-width: 0;
+              background: var(--secondary-background-color, rgba(127,127,127,.08)); }
+  .lock-row.na { opacity: .6; }
+  .lock-pic { flex: none; width: 30px; height: 36px; display: grid; place-items: center; }
+  .lock-pic img { width: 100%; height: 100%; filter: drop-shadow(0 1px 2px rgba(0,0,0,.18)); }
+  .lock-row .tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  .lock-row .k { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lock-row .v { font-size: 11px; color: ${textColor("var(--c, var(--secondary-text-color))")}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lock-acts { flex: none; display: flex; align-items: center; gap: 4px; }
+  .lock-act { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; cursor: pointer;
+              background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--primary-text-color); }
+  .lock-act:hover { background: color-mix(in srgb, var(--c, var(--al-off)) 8%, transparent); border-color: color-mix(in srgb, var(--c, var(--al-off)) 40%, transparent); }
+  .lock-act:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 1px; }
+  .lock-act.arm { border-color: color-mix(in srgb, var(--al-wait) 60%, transparent); }
+  .lock-act.arm .icon { color: var(--al-wait); }
+  .lock-act .icon { width: 16px; height: 16px; }
   .acts { display: flex; flex-direction: column; gap: 6px; }
   .act { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; font-size: 13px; min-width: 0; }
   .act-state { color: ${textColor("var(--c)")}; font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
@@ -100,7 +118,7 @@ export class AlarmCard extends AlarmBase {
   getCardSize() {
     // HA may ask before setConfig: no config yet, answer the bare card's size.
     return this._config
-      ? 5 + Math.ceil(this._sensors().length / 2) + Math.ceil(this._buttons().length / 2) + (this._config.show_activity === true ? 2 : 0)
+      ? 5 + Math.ceil(this._sensors().length / 2) + this._locks().length + Math.ceil(this._buttons().length / 2) + (this._config.show_activity === true ? 2 : 0)
       : 5;
   }
 
@@ -115,6 +133,7 @@ export class AlarmCard extends AlarmBase {
     const parts = [this._hero(st)];
     if (c.show_controls !== false) parts.push(`<div class="modes">${this._modeButtons(st)}</div>`, this._padHtml(st));
     if (c.show_sensors !== false) parts.push(this._sensorSection());
+    parts.push(this._lockSection());
     parts.push(this._buttonSection());
     parts.push(this._cameraSection(st));
     if (c.show_activity === true) parts.push(this._activitySection(st));
@@ -176,6 +195,66 @@ export class AlarmCard extends AlarmBase {
       <div class="section-title toggle" role="button" tabindex="0" data-action="toggle_section" data-section="sensors" aria-expanded="${!closed}">${svgIcon(ICONS.door)}${esc(this._t("sensors"))}
         <span class="chip ${open ? "away" : "off"}">${esc(open ? this._t("n_open", { n: open }) : this._t("all_closed"))}</span>${svgIcon(ICONS.chevron_down, "chevron")}</div>
       ${closed ? "" : `<div class="tiles">${tiles.join("")}</div>`}
+    </div>`;
+  }
+
+  // ----- Locks ------------------------------------------------------------------
+
+  _lockBtn(entity, act, icon, labelKey, confirmKey) {
+    const armed = this._lockArm?.entity === entity && this._lockArm.act === act;
+    const text = esc(this._t(armed ? confirmKey : labelKey));
+    return `<button class="lock-act${armed ? " arm" : ""}" data-action="lock_${act}" data-entity="${esc(entity)}" title="${text}" aria-label="${text}">${svgIcon(armed ? ICONS.check : icon)}</button>`;
+  }
+
+  _lockControls(entity, s) {
+    const state = String(s?.state || "");
+    if (!s || /^(unavailable|unknown)$/.test(state) || LOCK_MOVING.has(state)) return "";
+    const f = Number(s.attributes?.supported_features) || 0;
+    const btns = [];
+    if ((f & LOCK_OPEN) && state !== "open") btns.push(this._lockBtn(entity, "unlatch", ICONS.door_open, "open_door", "confirm_open_door"));
+    if (state === "locked") btns.push(this._lockBtn(entity, "unlock", ICONS.unlock, "unlock_action", "confirm_unlock_tap"));
+    else btns.push(`<button class="lock-act" data-action="lock_lock" data-entity="${esc(entity)}" title="${esc(this._t("lock_action"))}" aria-label="${esc(this._t("lock_action"))}">${svgIcon(ICONS.lock)}</button>`);
+    return btns.join("");
+  }
+
+  _lockSection() {
+    const items = this._locks();
+    if (!items.length) return "";
+    let unsafe = 0;
+    let jammed = 0;
+    let avail = 0;
+    const rows = items.map((item) => {
+      const s = this._hass.states[item.entity];
+      const state = String(s?.state || "unavailable");
+      const unavailable = !s || /^(unavailable|unknown)$/.test(state);
+      if (!unavailable) avail += 1;
+      if (state === "jammed") jammed += 1;
+      if (LOCK_UNSAFE.has(state)) unsafe += 1;
+      const cls = unavailable ? "idle" : state === "jammed" ? "alarm" : state === "locked" ? "off" : LOCK_UNSAFE.has(state) || state === "locking" ? "wait" : "idle";
+      const name = item.name || s?.attributes?.friendly_name || item.entity;
+      const value = unavailable ? this._stateText(s || { state: "unavailable" }) : this._stateText(s);
+      const pic = alLockPicture(this._hass, item.entity, unavailable ? "unavailable" : state);
+      const controls = this._lockControls(item.entity, s);
+      return `<div class="lock-row ${cls}${unavailable ? " na" : ""}" data-key="${esc(item.entity)}">
+        <span class="lock-pic"><img src="${esc(pic)}" alt=""></span>
+        <div class="tx clickable" role="button" tabindex="0" data-entity="${esc(item.entity)}"><span class="k">${esc(name)}</span><span class="v">${esc(value)}</span></div>
+        ${controls ? `<span class="lock-acts">${controls}</span>` : ""}
+      </div>`;
+    });
+    const chipCls = jammed > 0 ? "alarm" : unsafe > 0 ? "wait" : avail > 0 ? "off" : "idle";
+    const chipText =
+      jammed > 0 && unsafe === jammed
+        ? this._t("lock_jammed")
+        : unsafe > 0
+          ? this._t(unsafe === 1 ? "n_unlocked_one" : "n_unlocked_many", { n: unsafe })
+          : avail > 0
+            ? this._t("all_locked")
+            : this._t("s_unavailable");
+    const closed = this._toggled.has("locks");
+    return `<div>
+      <div class="section-title toggle" role="button" tabindex="0" data-action="toggle_section" data-section="locks" aria-expanded="${!closed}">${svgIcon(ICONS.lock)}${esc(this._t("locks"))}
+        <span class="chip ${chipCls}">${esc(chipText)}</span>${svgIcon(ICONS.chevron_down, "chevron")}</div>
+      ${closed ? "" : `<div class="lock-rows">${rows.join("")}</div>`}
     </div>`;
   }
 
