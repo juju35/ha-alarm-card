@@ -6,6 +6,7 @@ import "./i18n/strings.js";
 import "./core.js";
 import "./helpers.js";
 import "./styles.js";
+import "./lock-pictures.js";
 import "./base.js";
 import "./full-card.js";
 import "./mini-card.js";

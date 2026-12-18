@@ -142,6 +142,11 @@ export const BUTTON_ACTIONS = {
 };
 export const BUTTON_RUNS = new Set(["button", "input_button", "script", "scene"]);
 
+// Lock features (LockEntityFeature.OPEN = 1) and states.
+export const LOCK_OPEN = 1;
+export const LOCK_UNSAFE = new Set(["unlocked", "open", "opening", "unlocking", "jammed"]);
+export const LOCK_MOVING = new Set(["locking", "unlocking", "opening"]);
+
 // Alarmo's open_sensors / bypassed_sensors: { entity_id: state } or a list of entity ids.
 // The panel used when the config names none: the first alarm_control_panel alphabetically. Shared by the
 // card and the visual editor, so both show the same panel whatever the order of hass.states.

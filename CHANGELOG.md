@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.0 - 2026-12-18
+
+### Features
+- **Locks section**: new optional `locks` list (configurable in YAML and the visual editor, with display names) showing connected locks in a collapsible section with status pill (`All locked`, `{n} unlocked`, `Lock jammed`), smart lock device picture, lock/unlock actions, two-tap door opening (unlatch) when supported, `confirm_unlock` option for two-tap unlocking, and `more-info` fallback for locks with a code (#119).
+
 ## 2.3.1 - 2026-12-14
 
 ### Fixes

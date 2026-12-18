@@ -7,7 +7,7 @@ import { AlarmCard } from "./full-card.js";
 
 // The editor's name fields: name__<entity id>, folded back into { entity, name } items.
 export const NAME_PREFIX = "name__";
-export const NAMED_LISTS = ["sensors", "cameras", "buttons"];
+export const NAMED_LISTS = ["sensors", "locks", "cameras", "buttons"];
 
 export class AlarmEditorBase extends HTMLElement {
   static get toggles() {
@@ -51,6 +51,7 @@ export class AlarmEditorBase extends HTMLElement {
       { name: "title", selector: { text: {} } },
       { name: "modes", selector: { select: { multiple: true, mode: "list", options: all.map((m) => ({ value: m, label: tr(m) })) } } },
       { name: "sensors", selector: { entity: { domain: "binary_sensor", multiple: true } } },
+      { name: "locks", selector: { entity: { domain: "lock", multiple: true } } },
       { name: "cameras", selector: { entity: { domain: "camera", multiple: true } } },
       { name: "buttons", selector: { entity: { domain: Object.keys(BUTTON_ACTIONS), multiple: true } } },
       // The name shown for each sensor, camera and button, the entity's own when left empty.
@@ -154,7 +155,7 @@ export class AlarmEditorBase extends HTMLElement {
       this._form.computeHelper = (s) =>
         named(s)
           ? `${named(s)} · ${t(this._hass, this._config, "names_helper")}`
-          : s.name === "zoom" || s.name === "confirm_disarm" || s.name === "cameras_on_alarm" || s.name === "illustration"
+          : s.name === "zoom" || s.name === "confirm_disarm" || s.name === "confirm_unlock" || s.name === "cameras_on_alarm" || s.name === "illustration"
             ? t(this._hass, this._config, `${s.name}_helper`)
             : undefined;
       this._form.addEventListener("value-changed", (ev) => {
@@ -195,7 +196,7 @@ export class AlarmEditorBase extends HTMLElement {
   _label(s) {
     const named = s.name?.startsWith(NAME_PREFIX) && s.name.slice(NAME_PREFIX.length);
     if (named) return this._hass.states[named]?.attributes?.friendly_name || named;
-    return t(this._hass, this._config, { title: "title_option", sensors: "sensors_option", cameras: "ed_cameras", buttons: "ed_buttons" }[s.name] || s.name);
+    return t(this._hass, this._config, { title: "title_option", sensors: "sensors_option", locks: "ed_locks", cameras: "ed_cameras", buttons: "ed_buttons" }[s.name] || s.name);
   }
 }
 
@@ -210,6 +211,7 @@ export class AlarmCardEditor extends AlarmEditorBase {
       ["show_sensors", true],
       ["show_info", true],
       ["confirm_disarm", true],
+      ["confirm_unlock", false],
       ["collapsed", false],
       ["show_activity", false],
       ["cameras_on_alarm", true],

@@ -40,9 +40,10 @@ The cards work with any [alarm control panel](https://www.home-assistant.io/inte
 - Exit and entry delay countdown with a progress bar (Alarmo's `delay`, or the `expiration` attribute)
 - Code pad when the panel needs a code: digits for a number code (the keyboard's digits, Backspace and Enter work too), a password field otherwise
 - Sensors of your choice (doors, windows, motion, smoke, leak) with their state; arming with a sensor open asks first ("Kitchen window: open. Arm away anyway?") and, with Alarmo, forces the arming
+- Locks of your choice: smart lock picture matching the device and state, one-tap locking and unlocking (with optional second-tap confirmation), and two-tap door opening (unlatch) when supported
 - Cameras of your choice: their latest snapshots show up while the alarm is triggered or counting down to it (or always), a tap opens the live view
 - Buttons of your choice: switches, lights and the like toggled with a tap (the smart plugs of the cameras, say), buttons, scripts and scenes run
-- Display names for the sensors, cameras and buttons, set in the visual editor or in YAML
+- Display names for the sensors, locks, cameras and buttons, set in the visual editor or in YAML
 - Open and bypassed sensors reported by Alarmo, last trigger, who changed the state and since when
 - Alarmo refusing to arm over open sensors: the card lists them in a popup and offers **Arm anyway** (forced arming)
 - Optional activity section: the latest arm, disarm and trigger changes from the logbook, with when and who (the user the panel recorded, its `changed_by`, when it has one — a keypad's code relayed by an automation names its user, not the automation)
@@ -158,6 +159,9 @@ sensors:
   - entity: binary_sensor.kitchen_window
     name: Kitchen
   - binary_sensor.hallway_motion
+locks:
+  - entity: lock.front_door
+    name: Front door
 buttons:
   - switch.camera_plugs
   - entity: script.lights_off
@@ -199,6 +203,8 @@ zoom: true
 | `show_subtitle` | both | `true` | Show the subtitle under the title |
 | `modes` | both | All supported | Arm modes to show, among `home`, `away`, `night`, `vacation`, `custom_bypass` (`arm_` prefix optional); modes the panel does not support are ignored |
 | `sensors` | both | — | Binary sensors to display and to check before arming: entity ids, or `{ entity, name }` |
+| `locks` | both | — | Lock entities to display and control in a collapsible Locks section (smart lock picture, lock/unlock, and two-tap door opening when supported): entity ids, or `{ entity, name }` |
+| `confirm_unlock` | both | `false` | Ask for a second tap within 3 seconds before unlocking a lock (opening the door latch always asks for a second tap) |
 | `buttons` | both | — | Buttons section: `switch`, `light`, `fan`, `input_boolean` and `siren` entities show their state and a tap on their icon toggles them; `button`, `input_button`, `script` and `scene` entities run. A tap on the name opens the entity. Entity ids, or `{ entity, name }` |
 | `cameras` | both | — | Camera entities whose snapshots show in a Cameras section, refreshed with Home Assistant's camera pictures; a tap opens the camera. Entity ids, or `{ entity, name }` |
 | `cameras_on_alarm` | both | `true` | Show the cameras only while the alarm is triggered or its entry delay runs (`pending`); `false`: always |

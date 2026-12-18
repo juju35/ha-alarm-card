@@ -76,6 +76,7 @@ export class AlarmBase extends HTMLElement {
     this._pad = null;
     this._code = "";
     this._toggled = new Set();
+    this._disarmLock(false);
     window.removeEventListener("keydown", this._onKey);
   }
 
@@ -235,17 +236,22 @@ export class AlarmBase extends HTMLElement {
     return normalize(this._config.sensors);
   }
 
+  _locks() {
+    return normalize(this._config.locks).filter((l) => typeof l.entity === "string" && l.entity.startsWith("lock."));
+  }
+
   // What the render depends on: language (and clock format), the panel, the sensors (configured, open and bypassed ones) and
   // the clock (second while a delay runs, minute otherwise).
   _signature() {
     const h = this._hass;
     const panel = this._panel();
     const now = Date.now();
-    const sig = [h.language, h.locale?.language, h.locale?.time_format, h.entities, panel, remaining(panel) ? Math.floor(now / 1000) : Math.floor(now / 60000)];
+    const sig = [h.language, h.locale?.language, h.locale?.time_format, h.entities, h.devices, panel, remaining(panel) ? Math.floor(now / 1000) : Math.floor(now / 60000)];
     // The illustration's day / night picture.
     sig.push(h.themes?.darkMode);
     const a = panel?.attributes || {};
     for (const id of [...this._sensors().map((s) => s.entity), ...entityList(a.open_sensors), ...entityList(a.bypassed_sensors)]) sig.push(h.states[id]);
+    for (const l of this._locks()) sig.push(h.states[l.entity]);
     for (const id of this._cameras()) sig.push(h.states[id]?.attributes?.entity_picture, h.states[id]?.state);
     for (const b of this._buttons()) sig.push(h.states[b.entity]);
     return sig;
@@ -371,6 +377,10 @@ export class AlarmBase extends HTMLElement {
         return;
       case "button":
         return this._pressButton(entity);
+      case "lock_lock":
+      case "lock_unlock":
+      case "lock_unlatch":
+        return this._lockAction(entity, action.slice(5));
       case "toggle_section": {
         const k = el.dataset.section;
         this._toggled = new Set(this._toggled);
@@ -386,6 +396,36 @@ export class AlarmBase extends HTMLElement {
   // Service call whose failure (wrong code, open sensors…) is already shown by Home Assistant as a toast.
   _call(domain, service, data) {
     return Promise.resolve(this._hass.callService(domain, service, data)).catch(() => {});
+  }
+
+  // Lock at once; open (the latch), and unlock with `confirm_unlock`, only on a second tap within 3 s. A lock that
+  // asks for a code opens its more-info dialog so Home Assistant prompts for it.
+  _lockAction(entity, act) {
+    const st = this._hass.states[entity];
+    if (!st || /^(unavailable|unknown)$/.test(st.state)) return;
+    if (st.attributes?.code_format) {
+      this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: entity }, bubbles: true, composed: true }));
+      return;
+    }
+    const confirm = act === "unlatch" || (act === "unlock" && this._config.confirm_unlock === true);
+    if (confirm && !(this._lockArm?.entity === entity && this._lockArm.act === act)) {
+      this._lockArm = { entity, act };
+      clearTimeout(this._lockArmTimer);
+      this._lockArmTimer = setTimeout(() => this._disarmLock(), 3000);
+      return this._update();
+    }
+    const wasArmed = !!this._lockArm;
+    this._disarmLock(false);
+    if (wasArmed) this._update();
+    this._call("lock", act === "unlatch" ? "open" : act, { entity_id: entity });
+  }
+
+  _disarmLock(render = true) {
+    clearTimeout(this._lockArmTimer);
+    this._lockArmTimer = null;
+    if (!this._lockArm) return;
+    this._lockArm = null;
+    if (render) this._update();
   }
 
   _needsCode(mode) {

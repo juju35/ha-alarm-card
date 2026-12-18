@@ -1167,3 +1167,81 @@ test("charter: the panel's segmented controls — no frame, each segment outline
   assert.match(panelSource, /\.seg button \{[^}]*border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
   assert.match(panelSource, /\.seg button\.on \{ border-color: color-mix\(in srgb, var\(--A\) 60%, transparent\); color: color-mix\(in srgb, var\(--A\) 40%/);
 });
+
+const LOCK_STATES = {
+  "lock.front_door": { entity_id: "lock.front_door", state: "locked", attributes: { friendly_name: "Nuki Front Door", supported_features: 1 } },
+  "lock.back_door": { entity_id: "lock.back_door", state: "unlocked", attributes: { friendly_name: "Back Door Lock", supported_features: 0 } },
+  "lock.garage": { entity_id: "lock.garage", state: "jammed", attributes: { friendly_name: "Garage Lock", supported_features: 0 } },
+  "lock.moving": { entity_id: "lock.moving", state: "locking", attributes: { friendly_name: "Moving Lock", supported_features: 1 } },
+  "lock.coded": { entity_id: "lock.coded", state: "locked", attributes: { friendly_name: "Coded Lock", code_format: "^\\d{4}$" } },
+  "lock.gone": { entity_id: "lock.gone", state: "unavailable", attributes: {} },
+};
+
+test("locks: shows lock rows with status chip, picture, controls and folds on click", () => {
+  const hass = makeHass(LOCK_STATES);
+  const allLocked = newCard(hass, { locks: ["lock.front_door", "sensor.not_a_lock"] });
+  assert.match(allLocked.shadowRoot.innerHTML, /data-section="locks"/);
+  assert.match(allLocked.shadowRoot.innerHTML, /All locked/);
+  assert.match(allLocked.shadowRoot.innerHTML, /class="lock-pic"><img src="data:image\/svg\+xml,/);
+  assert.doesNotMatch(allLocked.shadowRoot.innerHTML, /sensor\.not_a_lock/);
+  // Nuki lock picks the retrofit picture, not the fallback padlock.
+  assert.match(decodeURIComponent(allLocked.shadowRoot.innerHTML.match(/src="(data:image\/svg\+xml,[^"]+)"/)[1]), /rx="26"/);
+
+  click(allLocked, { action: "toggle_section", section: "locks" });
+  assert.doesNotMatch(allLocked.shadowRoot.innerHTML, /class="lock-rows"/);
+  click(allLocked, { action: "toggle_section", section: "locks" });
+  assert.match(allLocked.shadowRoot.innerHTML, /class="lock-rows"/);
+
+  const mixed = newCard(hass, { locks: [{ entity: "lock.front_door", name: "Entry" }, "lock.back_door"] });
+  assert.match(mixed.shadowRoot.innerHTML, /1 unlocked/);
+  assert.match(mixed.shadowRoot.innerHTML, />Entry</);
+
+  const jammed = newCard(hass, { locks: ["lock.garage"] });
+  assert.match(jammed.shadowRoot.innerHTML, /Lock jammed/);
+
+  const moving = newCard(hass, { locks: ["lock.moving", "lock.gone"] });
+  assert.doesNotMatch(moving.shadowRoot.innerHTML, /class="lock-acts"/);
+  assert.match(moving.shadowRoot.innerHTML, /Unavailable/);
+});
+
+test("locks: direct lock/unlock, two-tap unlatch, optional confirm_unlock and code_format more-info", () => {
+  const hass = makeHass(LOCK_STATES);
+  const card = newCard(hass, { locks: ["lock.front_door", "lock.back_door", "lock.coded"] });
+  // Direct unlock when confirm_unlock is off (default).
+  click(card, { action: "lock_unlock", entity: "lock.front_door" });
+  assert.deepEqual(plain(hass.calls), [["lock", "unlock", { entity_id: "lock.front_door" }]]);
+  // Direct lock.
+  click(card, { action: "lock_lock", entity: "lock.back_door" });
+  assert.deepEqual(plain(hass.calls.slice(1)), [["lock", "lock", { entity_id: "lock.back_door" }]]);
+  // Unlatch always requires a second tap.
+  click(card, { action: "lock_unlatch", entity: "lock.front_door" });
+  assert.equal(hass.calls.length, 2);
+  assert.match(card.shadowRoot.innerHTML, /class="lock-act arm"[^>]*data-action="lock_unlatch"/);
+  click(card, { action: "lock_unlatch", entity: "lock.front_door" });
+  assert.deepEqual(plain(hass.calls.slice(2)), [["lock", "open", { entity_id: "lock.front_door" }]]);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="lock-act arm"/);
+  // Lock with code_format opens more-info instead of calling lock.unlock.
+  click(card, { action: "lock_unlock", entity: "lock.coded" });
+  assert.equal(hass.calls.length, 3);
+  assert.equal(card.events.at(-1).type, "hass-more-info");
+  assert.equal(card.events.at(-1).detail.entityId, "lock.coded");
+  // With confirm_unlock: true, unlock also requires a second tap.
+  const guarded = newCard(hass, { locks: ["lock.front_door"], confirm_unlock: true });
+  click(guarded, { action: "lock_unlock", entity: "lock.front_door" });
+  assert.equal(hass.calls.length, 3);
+  assert.match(guarded.shadowRoot.innerHTML, /class="lock-act arm"[^>]*data-action="lock_unlock"/);
+  click(guarded, { action: "lock_unlock", entity: "lock.front_door" });
+  assert.deepEqual(plain(hass.calls.slice(3)), [["lock", "unlock", { entity_id: "lock.front_door" }]]);
+  guarded.disconnectedCallback();
+});
+
+test("editor: offers locks, lock display names and confirm_unlock", () => {
+  for (const Editor of [al.AlarmCardEditor, al.AlarmMiniCardEditor]) {
+    const ed = newEditor(makeHass(LOCK_STATES), { entity: PANEL, locks: [{ entity: "lock.front_door", name: "Entry" }] }, Editor);
+    assert.ok(ed._schema().some((s) => s.name === "locks"));
+    assert.equal(ed._form.data["name__lock.front_door"], "Entry");
+    assert.equal(ed._form.data.confirm_unlock, false);
+    ed._changed({ ...ed._form.data, confirm_unlock: true });
+    assert.equal(ed.events.at(-1).detail.config.confirm_unlock, true);
+  }
+});
