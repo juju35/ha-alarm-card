@@ -34,6 +34,11 @@ export const shots = [
   { file: "panel-actions-dark", type: "panel", theme: "dark", width: 1100, tab: "actions", open: ["auto:a1"] },
   { file: "panel-timeline", type: "panel", theme: "light", width: 1100, tab: "timeline", overrides: armedAwayNow, open: ["r-kitchen"] },
   { file: "panel-timeline-dark", type: "panel", theme: "dark", width: 1100, tab: "timeline", overrides: armedAwayNow, open: ["r-kitchen"] },
+  // On a phone, with the normal header and the tall one (Settings › Header on phones).
+  { file: "phone", type: "panel", theme: "light", width: 390, height: 520, tab: "general", options: { phone_header: "normal" } },
+  { file: "phone-dark", type: "panel", theme: "dark", width: 390, height: 520, tab: "general", options: { phone_header: "normal" } },
+  { file: "phone-tall", type: "panel", theme: "light", width: 390, height: 520, tab: "general", options: { phone_header: "tall" } },
+  { file: "phone-tall-dark", type: "panel", theme: "dark", width: 390, height: 520, tab: "general", options: { phone_header: "tall" } },
 ];
 
 // One looping GIF per distinct animation: triggered, arming and armed (one full radar turn) — each in light and dark.

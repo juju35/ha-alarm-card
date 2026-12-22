@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Sidebar title",
           "hide_header": "Hide the top bar",
+          "phone_header": "Header on phones",
           "panel_tabs": "Tabs shown",
           "sidebar_badge": "Sidebar badge",
           "entity": "Alarm shown in the header",
@@ -38,6 +39,12 @@
         "off": "Never",
         "non_admin": "For non-admins",
         "all": "For everyone"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Tall"
       }
     },
     "panel_tabs": {

@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Tytuł na pasku bocznym",
           "hide_header": "Ukryj górny pasek",
+          "phone_header": "Nagłówek na telefonie",
           "panel_tabs": "Wyświetlane karty",
           "sidebar_badge": "Plakietka na pasku bocznym",
           "entity": "Alarm w nagłówku",
@@ -38,6 +39,12 @@
         "off": "Nigdy",
         "non_admin": "Dla nieadministratorów",
         "all": "Dla wszystkich"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normalny",
+        "tall": "Wysoki"
       }
     },
     "panel_tabs": {

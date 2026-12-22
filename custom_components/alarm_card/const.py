@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "alarm_card"
-VERSION: Final = "2.5.0"
+VERSION: Final = "2.6.0"
 
 # Panel options, set in the panel's Settings tab or in Configure.
 CONF_PANEL_TITLE: Final = "panel_title"
@@ -16,6 +16,9 @@ PANEL_TITLE_MAX: Final = 50
 CONF_HIDE_HEADER: Final = "hide_header"
 HIDE_HEADER_OFF: Final = "off"
 HIDE_HEADER_CHOICES: Final = (HIDE_HEADER_OFF, "non_admin", "all")
+# The header on phones: "normal" (90 px) or "tall" (118 px, the scene under the title).
+CONF_PHONE_HEADER: Final = "phone_header"
+PHONE_HEADERS: Final = ("normal", "tall")
 # Tabs of the panel shown; Settings always is.
 CONF_PANEL_TABS: Final = "panel_tabs"
 PANEL_TABS: Final = ("general", "sensors", "codes", "actions", "timeline")

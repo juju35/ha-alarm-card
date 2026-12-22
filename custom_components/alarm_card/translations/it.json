@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Titolo nella barra laterale",
           "hide_header": "Nascondi la barra superiore",
+          "phone_header": "Intestazione sul telefono",
           "panel_tabs": "Schede mostrate",
           "sidebar_badge": "Badge della barra laterale",
           "entity": "Allarme mostrato nell'intestazione",
@@ -38,6 +39,12 @@
         "off": "Mai",
         "non_admin": "Per i non amministratori",
         "all": "Per tutti"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normale",
+        "tall": "Alta"
       }
     },
     "panel_tabs": {

@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Cím az oldalsávban",
           "hide_header": "Felső sáv elrejtése",
+          "phone_header": "Fejléc telefonon",
           "panel_tabs": "Megjelenített lapok",
           "sidebar_badge": "Jelvény az oldalsávban",
           "entity": "A fejlécben megjelenő riasztó",
@@ -38,6 +39,12 @@
         "off": "Soha",
         "non_admin": "Nem rendszergazdáknak",
         "all": "Mindenkinek"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normál",
+        "tall": "Magas"
       }
     },
     "panel_tabs": {

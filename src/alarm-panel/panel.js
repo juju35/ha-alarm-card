@@ -2,6 +2,7 @@
 import { PANEL_VERSION } from "./header.js";
 import { ACTION_DOMAINS, ALARM_MODES, CONTENT_TABS, EVENTS, MODE_CLASS, MODE_SERVICE, PANEL_TABS, PI, SENSOR_TYPES, SETTINGS_KEY, TL_COLOR, TL_KEY, TL_SPANS, TYPE_COLOR, guessType, isOpenState, pesc, picon } from "./core.js";
 import { alarmPanelFold } from "./fold.js";
+import { ALARM_PHONE_CSS, alarmPanelPhoneWatch } from "./phone.js";
 import { PANEL_STRINGS } from "./i18n/panel-strings.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
@@ -1071,9 +1072,10 @@ export class AlarmCardPanel extends HTMLElement {
     const kit = window.AlarmCardKit;
     const bare = this._bare();
     this.toggleAttribute("bare", bare);
+    this._phone?.();
     this.classList.toggle("dark", !!this._hass?.themes?.darkMode);
     const folded = Boolean(this.hasAttribute?.("pf-folded"));
-    root.innerHTML = `<style>${kit ? kit.BASE_STYLE + kit.SCENE_STYLE : ""}${PANEL_STYLE}</style>
+    root.innerHTML = `<style>${kit ? kit.BASE_STYLE + kit.SCENE_STYLE : ""}${PANEL_STYLE}${ALARM_PHONE_CSS}</style>
       <div class="bannerwrap"></div>
       <div class="tabbar"><ha-menu-button class="tmenu"></ha-menu-button><div class="tabs" role="tablist"></div></div>
       <div class="page"></div><div class="overlay"></div>`;
@@ -2120,6 +2122,11 @@ export class AlarmCardPanel extends HTMLElement {
               o.hide_header || "off",
             ),
           ) +
+          this._row(
+            this._t("phone_header"),
+            "",
+            seg("phone_header", ["normal", "tall"].map((v) => [v, this._t(`phone_${v}`)]), o.phone_header || "normal"),
+          ) +
           `<div class="frow col"><div class="fl"><b>${pesc(this._t("panel_tabs"))}</b></div><div class="chips">${CONTENT_TABS
             .map((t) => `<button class="mchip c-acc${tabs.includes(t) ? " on" : ""}" aria-pressed="${tabs.includes(t)}" data-a="set" data-v="panel_tabs=${t}">${pesc(this._t(`t_${t}`))}</button>`)
             .join("")}</div></div>` +
@@ -2399,5 +2406,6 @@ export const PANEL_STYLE = `
     return connected?.apply(this, args);
   };
 }
+alarmPanelPhoneWatch(AlarmCardPanel, (panel) => panel._set?.options?.phone_header);
 if (!customElements.get("alarm-card-panel")) customElements.define("alarm-card-panel", AlarmCardPanel);
 console.info(`%c ALARM-PANEL %c v${PANEL_VERSION} `, "color: white; background: #e5484d; font-weight: 700;", "color: #e5484d; background: white; font-weight: 700;");

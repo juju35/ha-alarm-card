@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Naslov u bočnoj traci",
           "hide_header": "Sakrij gornju traku",
+          "phone_header": "Zaglavlje na telefonu",
           "panel_tabs": "Prikazane kartice",
           "sidebar_badge": "Značka u bočnoj traci",
           "entity": "Alarm prikazan u zaglavlju",
@@ -38,6 +39,12 @@
         "off": "Nikad",
         "non_admin": "Za ne-administratore",
         "all": "Za sve"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normalno",
+        "tall": "Visoko"
       }
     },
     "panel_tabs": {

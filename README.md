@@ -117,7 +117,7 @@ The **Alarm** panel (sidebar, administrators only) sets up Alarmo in the style o
 | **Codes** | Code to arm, to disarm, to change mode, and the code format; users with their code, rights (arm, disarm, override) and areas |
 | **Actions** | Notifications (event, area, modes, target, title and message with Alarmo's wildcards, a **Try it** button) and actions (an entity turned on or off on an event) |
 | **Timeline** | The activity of the alarm's sensors over 6 h, 24 h or 3 days, from Home Assistant's history: summary tiles (events, triggers, most active sensor, longest opening), the alarm's state as a band on top, then one row per room — or per sensor type, or ungrouped, one row per sensor — sorted by recent activity, activity or name. Every room's row has a thin lane per sensor and unfolds into a row per sensor; armed periods shade the rows, the entry delays and triggers are drawn through every row, and a tooltip gives each opening's times and duration. Filter by room and by sensor type; the grouping, the sort and the filters are remembered by the browser |
-| **Settings** | Sidebar title, hiding the top bar (never, for non-admins, for everyone: the tabs and the menu button stay), tabs shown, sidebar badge, the alarm shown in the header and the illustration theme |
+| **Settings** | Sidebar title, hiding the top bar (never, for non-admins, for everyone: the tabs and the menu button stay), the header on phones (Normal, or Tall: 118 px, with the scene under the title), tabs shown, sidebar badge, the alarm shown in the header and the illustration theme |
 
 Everything is read and written through Alarmo's API, so Alarmo's entities, its own panel, cards and automations keep working; changes made elsewhere show up at once. The same panel settings are in **Settings → Devices & services → Alarm Card → Configure**.
 
@@ -128,6 +128,8 @@ Everything is read and written through Alarmo's API, so Alarmo's entities, its o
 | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/panel-codes.png" alt="panel codes" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/panel-codes-dark.png" alt="panel codes dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/panel-actions.png" alt="panel actions" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/panel-actions-dark.png" alt="panel actions dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/panel-timeline.png" alt="panel timeline" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/panel-timeline-dark.png" alt="panel timeline dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/phone.png" alt="On a phone" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/phone-dark.png" alt="On a phone, dark" width="260"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/phone-tall.png" alt="On a phone, tall header" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/phone-tall-dark.png" alt="On a phone, tall header, dark" width="260"> |
 
 ## Configuration
 

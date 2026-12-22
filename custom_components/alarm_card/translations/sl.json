@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Naslov v stranski vrstici",
           "hide_header": "Skrij zgornjo vrstico",
+          "phone_header": "Glava na telefonu",
           "panel_tabs": "Prikazani zavihki",
           "sidebar_badge": "Značka v stranski vrstici",
           "entity": "Alarm v glavi",
@@ -38,6 +39,12 @@
         "off": "Nikoli",
         "non_admin": "Za neskrbnike",
         "all": "Za vse"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Običajna",
+        "tall": "Visoka"
       }
     },
     "panel_tabs": {

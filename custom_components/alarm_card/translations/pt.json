@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Título na barra lateral",
           "hide_header": "Ocultar a barra superior",
+          "phone_header": "Cabeçalho no telemóvel",
           "panel_tabs": "Separadores mostrados",
           "sidebar_badge": "Distintivo da barra lateral",
           "entity": "Alarme mostrado no cabeçalho",
@@ -38,6 +39,12 @@
         "off": "Nunca",
         "non_admin": "Para não administradores",
         "all": "Para todos"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Alto"
       }
     },
     "panel_tabs": {

@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Titlu în bara laterală",
           "hide_header": "Ascunde bara de sus",
+          "phone_header": "Antet pe telefon",
           "panel_tabs": "File afișate",
           "sidebar_badge": "Insignă în bara laterală",
           "entity": "Alarma afișată în antet",
@@ -38,6 +39,12 @@
         "off": "Niciodată",
         "non_admin": "Pentru non-administratori",
         "all": "Pentru toți"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Înalt"
       }
     },
     "panel_tabs": {

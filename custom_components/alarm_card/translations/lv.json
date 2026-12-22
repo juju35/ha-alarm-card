@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Virsraksts sānjoslā",
           "hide_header": "Paslēpt augšējo joslu",
+          "phone_header": "Galvene tālrunī",
           "panel_tabs": "Rādītās cilnes",
           "sidebar_badge": "Žetons sānjoslā",
           "entity": "Galvenē rādītā signalizācija",
@@ -38,6 +39,12 @@
         "off": "Nekad",
         "non_admin": "Ne-administratoriem",
         "all": "Visiem"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Parasta",
+        "tall": "Augsta"
       }
     },
     "panel_tabs": {

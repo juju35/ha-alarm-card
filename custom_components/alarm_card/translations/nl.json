@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Titel in de zijbalk",
           "hide_header": "Bovenbalk verbergen",
+          "phone_header": "Koptekst op telefoons",
           "panel_tabs": "Getoonde tabbladen",
           "sidebar_badge": "Badge in de zijbalk",
           "entity": "Alarm in de koptekst",
@@ -38,6 +39,12 @@
         "off": "Nooit",
         "non_admin": "Voor niet-beheerders",
         "all": "Voor iedereen"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normaal",
+        "tall": "Hoog"
       }
     },
     "panel_tabs": {

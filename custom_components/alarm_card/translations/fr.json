@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Titre dans la barre latérale",
           "hide_header": "Masquer la barre du haut",
+          "phone_header": "En-tête sur téléphone",
           "panel_tabs": "Onglets affichés",
           "sidebar_badge": "Pastille de la barre latérale",
           "entity": "Alarme affichée dans l'en-tête",
@@ -38,6 +39,12 @@
         "off": "Jamais",
         "non_admin": "Pour les non-admins",
         "all": "Pour tout le monde"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Haut"
       }
     },
     "panel_tabs": {

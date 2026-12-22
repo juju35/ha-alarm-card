@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Titel in der Seitenleiste",
           "hide_header": "Obere Leiste ausblenden",
+          "phone_header": "Kopfzeile auf dem Smartphone",
           "panel_tabs": "Angezeigte Tabs",
           "sidebar_badge": "Badge in der Seitenleiste",
           "entity": "Im Kopfbereich angezeigter Alarm",
@@ -38,6 +39,12 @@
         "off": "Nie",
         "non_admin": "Für Nicht-Admins",
         "all": "Für alle"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Hoch"
       }
     },
     "panel_tabs": {

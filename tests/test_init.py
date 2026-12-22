@@ -19,6 +19,7 @@ from custom_components.alarm_card.const import DOMAIN, PANEL_URL_PATH, VERSION
 DEFAULTS = {
     "panel_title": "Alarm",
     "hide_header": "off",
+    "phone_header": "normal",
     "panel_tabs": ["general", "sensors", "codes", "actions", "timeline"],
     "sidebar_badge": True,
     "entity": "",
@@ -105,7 +106,7 @@ async def test_settings_websocket(hass: HomeAssistant, hass_ws_client) -> None:
     assert entry.options["hide_header"] == "all"
     assert entry.options["panel_tabs"] == ["sensors"]
 
-    await client.send_json({"id": 3, "type": "alarm_card/update_settings", "options": {"hide_header": "sometimes"}})
+    await client.send_json({"id": 3, "type": "alarm_card/update_settings", "options": {"phone_header": "huge"}})
     msg = await client.receive_json()
     assert not msg["success"]
 
@@ -145,6 +146,7 @@ async def test_options_flow_saves_the_panel_settings(hass: HomeAssistant) -> Non
         {
             "panel_title": "Security",
             "hide_header": "non_admin",
+            "phone_header": "tall",
             "panel_tabs": ["general", "codes"],
             "sidebar_badge": False,
             "illustration_theme": "night",
@@ -158,6 +160,7 @@ async def test_options_flow_saves_the_panel_settings(hass: HomeAssistant) -> Non
         **DEFAULTS,
         "panel_title": "Security",
         "hide_header": "non_admin",
+        "phone_header": "tall",
         "panel_tabs": ["general", "codes"],
         "sidebar_badge": False,
         "illustration_theme": "night",
