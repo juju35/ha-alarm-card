@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Název v postranním panelu",
           "hide_header": "Skrýt horní lištu",
+          "phone_header": "Záhlaví v telefonu",
           "panel_tabs": "Zobrazené záložky",
           "sidebar_badge": "Odznak v postranním panelu",
           "entity": "Alarm zobrazený v záhlaví",
@@ -38,6 +39,12 @@
         "off": "Nikdy",
         "non_admin": "Pro neadministrátory",
         "all": "Pro všechny"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normální",
+        "tall": "Vysoké"
       }
     },
     "panel_tabs": {

@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Titel i sidebjælken",
           "hide_header": "Skjul topbjælken",
+          "phone_header": "Sidehoved på telefon",
           "panel_tabs": "Viste faner",
           "sidebar_badge": "Mærke i sidebjælken",
           "entity": "Alarm vist i overskriften",
@@ -38,6 +39,12 @@
         "off": "Aldrig",
         "non_admin": "For ikke-administratorer",
         "all": "For alle"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Høj"
       }
     },
     "panel_tabs": {

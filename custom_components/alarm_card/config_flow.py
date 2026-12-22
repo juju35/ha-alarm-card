@@ -24,6 +24,7 @@ from .const import (
     CONF_ILLUSTRATION_THEME,
     CONF_PANEL_TABS,
     CONF_PANEL_TITLE,
+    CONF_PHONE_HEADER,
     CONF_SIDEBAR_BADGE,
     DEFAULT_PANEL_TITLE,
     DEFAULT_SIDEBAR_BADGE,
@@ -32,6 +33,7 @@ from .const import (
     HIDE_HEADER_OFF,
     PANEL_TABS,
     PANEL_TITLE_MAX,
+    PHONE_HEADERS,
     THEME_AUTO,
     THEME_CHOICES,
 )
@@ -41,12 +43,14 @@ def clean_options(options: Mapping[str, Any]) -> dict[str, Any]:
     """Every option with its default, unknown keys and values dropped."""
     title = str(options.get(CONF_PANEL_TITLE) or "").strip()[:PANEL_TITLE_MAX].strip() or DEFAULT_PANEL_TITLE
     hide = options.get(CONF_HIDE_HEADER)
+    phone = options.get(CONF_PHONE_HEADER)
     tabs = options.get(CONF_PANEL_TABS)
     theme = options.get(CONF_ILLUSTRATION_THEME)
     entity = str(options.get(CONF_ENTITY) or "").strip()
     return {
         CONF_PANEL_TITLE: title,
         CONF_HIDE_HEADER: hide if hide in HIDE_HEADER_CHOICES else HIDE_HEADER_OFF,
+        CONF_PHONE_HEADER: phone if phone in PHONE_HEADERS else PHONE_HEADERS[0],
         # Kept in the panel's order; none chosen means every tab (Settings alone would be an empty panel).
         CONF_PANEL_TABS: [t for t in PANEL_TABS if t in tabs] if isinstance(tabs, list) and tabs else list(PANEL_TABS),
         CONF_SIDEBAR_BADGE: bool(options.get(CONF_SIDEBAR_BADGE, DEFAULT_SIDEBAR_BADGE)),
@@ -74,6 +78,7 @@ def options_schema(options: Mapping[str, Any]) -> vol.Schema:
         {
             vol.Required(CONF_PANEL_TITLE, default=o[CONF_PANEL_TITLE]): TextSelector(),
             vol.Required(CONF_HIDE_HEADER, default=o[CONF_HIDE_HEADER]): select(HIDE_HEADER_CHOICES, CONF_HIDE_HEADER),
+            vol.Required(CONF_PHONE_HEADER, default=o[CONF_PHONE_HEADER]): select(PHONE_HEADERS, CONF_PHONE_HEADER),
             vol.Required(CONF_PANEL_TABS, default=o[CONF_PANEL_TABS]): select(
                 PANEL_TABS, CONF_PANEL_TABS, multiple=True
             ),

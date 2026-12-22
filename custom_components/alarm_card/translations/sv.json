@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Titel i sidofältet",
           "hide_header": "Dölj toppfältet",
+          "phone_header": "Sidhuvud på telefon",
           "panel_tabs": "Visade flikar",
           "sidebar_badge": "Märke i sidofältet",
           "entity": "Larm som visas i sidhuvudet",
@@ -38,6 +39,12 @@
         "off": "Aldrig",
         "non_admin": "För icke-administratörer",
         "all": "För alla"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Hög"
       }
     },
     "panel_tabs": {

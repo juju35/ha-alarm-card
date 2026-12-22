@@ -5,4 +5,5 @@ import "./i18n/panel-strings.js";
 import "./core.js";
 import "./fold-css.js";
 import "./fold.js";
+import "./phone.js";
 import "./panel.js";

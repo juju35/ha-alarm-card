@@ -18,6 +18,7 @@
         "data": {
           "panel_title": "Título en la barra lateral",
           "hide_header": "Ocultar la barra superior",
+          "phone_header": "Encabezado en el móvil",
           "panel_tabs": "Pestañas mostradas",
           "sidebar_badge": "Insignia de la barra lateral",
           "entity": "Alarma mostrada en el encabezado",
@@ -38,6 +39,12 @@
         "off": "Nunca",
         "non_admin": "Para los no administradores",
         "all": "Para todos"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Alto"
       }
     },
     "panel_tabs": {

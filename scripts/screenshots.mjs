@@ -125,7 +125,7 @@ const trackAnimations = (page) =>
 
 // The Alarm panel on a page of its own, on the tab of the shot, with Alarmo's mock data behind its websocket calls.
 async function openPanel(browser, s) {
-  const page = await newShotPage(browser, s, { width: s.width, height: 900 });
+  const page = await newShotPage(browser, s, { width: s.width, height: s.height || 900 });
   // Served at the panel's address, as in Home Assistant: the panel reads its tab from the path.
   const html = page_html(s.theme, s.width).replace("padding: 16px;", "padding: 0;");
   await page.route("http://ha.local/**", (route) => route.fulfill({ body: html, contentType: "text/html" }));
@@ -219,7 +219,7 @@ for (const s of shots.filter((x) => !only || only.test(x.file))) {
   const pad = s.type === "panel" ? 0 : 32;
   writeFileSync(
     fresh,
-    await page.screenshot({ clip: { x: 0, y: 0, width: s.width + pad, height: Math.ceil(box.height) + pad }, animations: "disabled" })
+    await page.screenshot({ clip: { x: 0, y: 0, width: s.width + pad, height: s.height || Math.ceil(box.height) + pad }, animations: "disabled" })
   );
   keep(fresh, `${s.file}.png`);
   await page.close();
