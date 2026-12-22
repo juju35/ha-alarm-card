@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0 - 2026-12-22
+
+### Features
+- Add detail to the alarm indicators in the illustrated header.
+
 ## 2.4.0 - 2026-12-18
 
 ### Features
