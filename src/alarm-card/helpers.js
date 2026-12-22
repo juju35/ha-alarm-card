@@ -380,7 +380,7 @@ export const alarmRadar = (uid) => {
     </defs>
     <circle class="al-halo" cx="${AL_CX}" cy="${AL_CY}" r="70" fill="url(#${id("halo")})"/>
     ${[18, 30, 42, 54].map((r) => `<circle class="al-ring" cx="${AL_CX}" cy="${AL_CY}" r="${r}"/>`).join("")}
-    <path class="al-tick" d="${AL_TICKS}"/>
+    <circle cx="220" cy="40" r="36" fill="none" stroke="currentColor" opacity=".24" stroke-dasharray="1 3"/><path d="M195 18h-5v5m55 -5h5v5m0 34v5h-5m-55 -5v5h5" stroke="currentColor" fill="none" opacity=".4"/><path class="al-tick" d="${AL_TICKS}"/>
     <path class="al-cross" d="M${AL_CX - 70} ${AL_CY}H${AL_CX + 70}M${AL_CX} ${AL_CY - 70}V${AL_CY + 70}M${AL_CX - 49} ${AL_CY - 49}L${AL_CX + 49} ${AL_CY + 49}M${AL_CX - 49} ${AL_CY + 49}L${AL_CX + 49} ${AL_CY - 49}"/>
     <g class="al-sweep">${AL_TRAIL}<path class="al-sweep-line" d="M${AL_CX} ${AL_CY}H${AL_CX + 70}"/></g>
     <circle class="al-arc" cx="${AL_CX}" cy="${AL_CY}" r="75"/>
