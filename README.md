@@ -304,7 +304,7 @@ The card and the panel are written as ES modules in `src/alarm-card/` and `src/a
 
 1. Bump the version in `custom_components/alarm_card/manifest.json`, `VERSION` in `custom_components/alarm_card/const.py` and `package.json` (then `npm install` for `package-lock.json`)
 2. Add a `## <version>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-alarm-card/blob/main/CHANGELOG.md)
-3. Push to `main`: the **Release** workflow builds the frontend, creates the tag and the GitHub release with the changelog section as notes, and attaches `alarm_card.zip`
+3. Merge to `main`, then run the **Release** workflow by hand (`gh workflow run release.yml`): it builds the frontend, creates the tag and the GitHub release with the changelog section as notes, and attaches `alarm_card.zip`
 
 ## Translations
 
