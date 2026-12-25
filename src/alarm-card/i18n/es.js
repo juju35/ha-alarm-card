@@ -1,5 +1,6 @@
 // STRINGS — "es"; a missing key falls back to English.
 export default {
+  open_panel: "Abrir el panel",
   title: "Alarma",
   disarm: "Desarmar",
   arm_home: "En casa",

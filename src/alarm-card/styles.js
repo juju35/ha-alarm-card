@@ -122,11 +122,11 @@ export const BASE_STYLE = `
   .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 260px; width: 100%; margin: 0 auto; }
   .keys .btn { height: 42px; font-size: 18px; font-weight: 400; border-radius: 12px; }
   .pad-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-  .zoom { all: unset; flex: none; cursor: pointer; width: 24px; height: 24px; margin: -4px -4px -4px 0; border-radius: 50%;
+  :is(.zoom, .open-panel) { all: unset; flex: none; cursor: pointer; width: 24px; height: 24px; margin: -4px -4px -4px 0; border-radius: 50%;
           display: grid; place-items: center; color: var(--secondary-text-color); }
-  .zoom .icon { width: 16px; height: 16px; }
-  .zoom:hover { background: color-mix(in srgb, var(--al-idle) 16%, transparent); color: var(--primary-text-color); }
-  .zoom:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 1px; }
+  :is(.zoom, .open-panel) .icon { width: 16px; height: 16px; }
+  :is(.zoom, .open-panel):hover { background: color-mix(in srgb, var(--al-idle) 16%, transparent); color: var(--primary-text-color); }
+  :is(.zoom, .open-panel):focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 1px; }
 `;
 
 // In-card confirmation popup, as in the other ha-* cards: a backdrop over the card with a small dialog at

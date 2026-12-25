@@ -1,5 +1,6 @@
 // STRINGS — "lv"; a missing key falls back to English.
 export default {
+  open_panel: "Atvērt paneli",
   title: "Signalizācija",
   disarm: "Izslēgt",
   arm_home: "Mājās",

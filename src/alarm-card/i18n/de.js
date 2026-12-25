@@ -1,5 +1,6 @@
 // STRINGS — "de"; a missing key falls back to English.
 export default {
+  open_panel: "Panel öffnen",
   title: "Alarmanlage",
   disarm: "Deaktivieren",
   arm_home: "Zuhause",

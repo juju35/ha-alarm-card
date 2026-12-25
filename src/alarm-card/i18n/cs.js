@@ -1,5 +1,6 @@
 // STRINGS — "cs"; a missing key falls back to English.
 export default {
+  open_panel: "Otevřít panel",
   title: "Alarm",
   disarm: "Odjistit",
   arm_home: "Doma",

@@ -248,7 +248,7 @@ export class AlarmBase extends HTMLElement {
     const now = Date.now();
     const sig = [h.language, h.locale?.language, h.locale?.time_format, h.entities, h.devices, panel, remaining(panel) ? Math.floor(now / 1000) : Math.floor(now / 60000)];
     // The illustration's day / night picture.
-    sig.push(h.themes?.darkMode);
+    sig.push(h.themes?.darkMode, !!h.panels?.["alarm-panel"]);
     const a = panel?.attributes || {};
     for (const id of [...this._sensors().map((s) => s.entity), ...entityList(a.open_sensors), ...entityList(a.bypassed_sensors)]) sig.push(h.states[id]);
     for (const l of this._locks()) sig.push(h.states[l.entity]);
@@ -622,7 +622,7 @@ export class AlarmBase extends HTMLElement {
           </div>
           <div class="sub">${esc(this._subtitle(st))}</div>
         </div>
-        ${zoom}
+        ${this._openPanel()}${zoom}
       </div>`;
   }
 
@@ -637,10 +637,12 @@ export class AlarmBase extends HTMLElement {
     const c = this._config;
     const cls = stateClass(st.state);
     const zoom = this._zoomButton();
+    const open = this._openPanel();
+    // With both corner buttons, the picture stands as beside two columns of arm / disarm buttons.
     const modes = side ? ` has-modes cols-${side.cols}` : "";
     const name = esc(c.title || st.attributes?.friendly_name || this._t("title"));
     const ent = esc(st.entity_id);
-    return `<div class="banner ${cls}${isNight(this._hass, c) ? " dark" : ""}${zoom ? " has-zoom" : ""}${modes}">
+    return `<div class="banner ${cls}${isNight(this._hass, c) ? " dark" : ""}${zoom || open ? " has-zoom" : ""}${zoom && open ? " has-two" : ""}${modes}">
         <div class="al-ground" aria-hidden="true"></div>
         ${alarmRadar(this._uid)}
         <div class="al-shield clickable" role="button" tabindex="0" aria-label="${esc(this._stateText(st))}" data-entity="${ent}">${shield(st.state, this._uid)}</div>
@@ -656,9 +658,17 @@ export class AlarmBase extends HTMLElement {
             ${detail ? `<div class="sub">${esc(detail)}</div>` : ""}
           </div>
         </div>
-        ${zoom}
+        ${open}${zoom}
         ${side ? `<div class="mini-modes controls">${side.html}</div>` : ""}
       </div>`;
+  }
+
+  // The header's round button that opens the panel, on General. Nothing without the panel: Home Assistant leaves out of
+  // `hass.panels` the ones the user cannot open (this one is for administrators).
+  _openPanel() {
+    if (!this._hass?.panels?.["alarm-panel"]) return "";
+    const label = esc(this._t("open_panel"));
+    return `<a class="open-panel" href="/alarm-panel/general" title="${label}" aria-label="${label}">${svgIcon(ICONS.open)}</a>`;
   }
 
   // Button at the far right of the header: only the mini card has one.

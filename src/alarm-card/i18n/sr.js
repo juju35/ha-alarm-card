@@ -1,5 +1,6 @@
 // STRINGS — "sr"; a missing key falls back to English.
 export default {
+  open_panel: "Отвори панел",
   title: "Аларм",
   disarm: "Деактивирај",
   arm_home: "Код куће",

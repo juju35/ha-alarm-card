@@ -1,5 +1,6 @@
 // STRINGS — "hu"; a missing key falls back to English.
 export default {
+  open_panel: "Panel megnyitása",
   title: "Riasztó",
   disarm: "Hatástalanítás",
   arm_home: "Otthon",

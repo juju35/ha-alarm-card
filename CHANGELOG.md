@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Cards**: a round button at the top right of the header opens the panel. Only the administrators see it, like the panel.
+
 ## 2.6.0 - 2026-12-22
 
 ### Features

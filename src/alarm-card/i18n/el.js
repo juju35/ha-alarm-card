@@ -1,5 +1,6 @@
 // STRINGS — "el"; a missing key falls back to English.
 export default {
+  open_panel: "Άνοιγμα πίνακα",
   title: "Συναγερμός",
   disarm: "Αφόπλιση",
   arm_home: "Σπίτι",

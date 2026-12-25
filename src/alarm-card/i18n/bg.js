@@ -1,5 +1,6 @@
 // STRINGS — "bg"; a missing key falls back to English.
 export default {
+  open_panel: "Отвори панела",
   title: "Аларма",
   disarm: "Изключи",
   arm_home: "Вкъщи",
