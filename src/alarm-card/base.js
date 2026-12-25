@@ -248,7 +248,7 @@ export class AlarmBase extends HTMLElement {
     const now = Date.now();
     const sig = [h.language, h.locale?.language, h.locale?.time_format, h.entities, h.devices, panel, remaining(panel) ? Math.floor(now / 1000) : Math.floor(now / 60000)];
     // The illustration's day / night picture.
-    sig.push(h.themes?.darkMode);
+    sig.push(h.themes?.darkMode, !!h.panels?.["alarm-panel"]);
     const a = panel?.attributes || {};
     for (const id of [...this._sensors().map((s) => s.entity), ...entityList(a.open_sensors), ...entityList(a.bypassed_sensors)]) sig.push(h.states[id]);
     for (const l of this._locks()) sig.push(h.states[l.entity]);

@@ -1257,3 +1257,12 @@ test("the header's button opens the panel, only with the panel (administrators)"
   // Both corner buttons: the picture makes room as for two columns of arm / disarm buttons.
   assert.match(newCard(admin, {}, al.AlarmMiniCard).shadowRoot.innerHTML, /class="banner [^"]*has-zoom has-two has-modes cols-2"/);
 });
+
+test("the header's button comes and goes with the panel, without waiting for a new state", () => {
+  const h = makeHass();
+  const card = newCard(h);
+  card.hass = { ...h, panels: { "alarm-panel": {} } };
+  assert.match(card._html, /<a class="open-panel"/);
+  card.hass = { ...h, panels: {} };
+  assert.doesNotMatch(card._html, /<a class="open-panel"/);
+});
