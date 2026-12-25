@@ -1266,3 +1266,18 @@ test("the header's button comes and goes with the panel, without waiting for a n
   card.hass = { ...h, panels: {} };
   assert.doesNotMatch(card._html, /<a class="open-panel"/);
 });
+
+test("a click on the button to the panel, stopped just after the popup closes or while it is open, does not load the page", () => {
+  const card = newCard(makeHass());
+  let prevented = 0;
+  const press = () => card._onClick({ composedPath: () => [{ className: "open-panel", dataset: { focus: "open-panel" } }], stopPropagation() {}, preventDefault: () => prevented++ });
+  press();
+  assert.equal(prevented, 0, "in normal use, Home Assistant handles the link");
+  card._confirmClosedAt = Date.now();
+  press();
+  assert.equal(prevented, 1);
+  card._confirmClosedAt = 0;
+  card._confirm = {};
+  press();
+  assert.equal(prevented, 2);
+});
