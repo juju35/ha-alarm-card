@@ -1,15 +1,11 @@
 # Changelog
 
-## Unreleased
-
-### Features
-- **New illustrated header**, on the cards and the panel: the big state shield in a garden, with a camera on its mast, by day or by night. The state colours, the title, the pill and the buttons stay as they were. Once armed the padlock closes, the shield sends out its waves and the camera turns; while the alarm is triggered, the shield flashes.
-
 ## 2.7.0 - 2026-12-25
 
 ### Features
 - **Cards**: a round button at the top right of the header opens the panel. Only the administrators see it, like the panel.
 - **Cards without the panel**: a *Show the Alarm panel in the sidebar* option, when adding the integration and in its options (Settings → Devices & services → Alarm Card → Configure). On by default; turned off, the cards stay and their button to the panel goes. The panel's settings are kept.
+- **New illustrated header**, on the cards and the panel: the big state shield in a garden, with a camera on its mast, by day or by night. The state colours, the title, the pill and the buttons stay as they were. Once armed the padlock closes, the shield sends out its waves and the camera turns; while the alarm is triggered, the shield flashes.
 
 ## 2.6.0 - 2026-12-22
 
