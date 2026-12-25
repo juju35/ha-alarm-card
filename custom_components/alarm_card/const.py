@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "alarm_card"
-VERSION: Final = "2.6.0"
+VERSION: Final = "2.7.0"
 
 # Whether the panel is in the sidebar; off: the cards only. Set when adding the integration or in Configure, not in the
 # panel, which could not turn itself back on.
