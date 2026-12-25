@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Hozzáadja a riasztókártyákat az irányítópultokhoz, és egy Riasztó panelt az Alarmo beállításához (módok, zónák, érzékelők, kódok és műveletek) a kártyák stílusában. A panel csak rendszergazdáknak szól."
+        "description": "Hozzáadja a riasztókártyákat az irányítópultokhoz, és egy Riasztó panelt az Alarmo beállításához (módok, zónák, érzékelők, kódok és műveletek) a kártyák stílusában. A panel csak rendszergazdáknak szól.",
+        "data": {
+          "show_panel": "A Riasztó panel megjelenítése az oldalsávon"
+        },
+        "data_description": {
+          "show_panel": "Kapcsold ki, ha csak a kártyákat szeretnéd használni. Ezt bármikor módosíthatod az integráció beállításaiban."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Riasztó panel",
         "description": "Ugyanazok a beállítások, mint a panel Beállítások lapján.",
         "data": {
+          "show_panel": "A Riasztó panel megjelenítése az oldalsávon",
           "panel_title": "Cím az oldalsávban",
           "hide_header": "Felső sáv elrejtése",
           "phone_header": "Fejléc telefonon",
@@ -25,6 +32,7 @@
           "illustration_theme": "Az illusztráció témája"
         },
         "data_description": {
+          "show_panel": "Kapcsold ki, ha csak a kártyákat szeretnéd használni. Ezt bármikor módosíthatod az integráció beállításaiban.",
           "hide_header": "A lapok és a menügomb megmaradnak.",
           "sidebar_badge": "Az élesítést akadályozó érzékelők; piros, ha a riasztó jelez.",
           "entity": "Üres: az Alarmo fő riasztója, különben az első zónája.",

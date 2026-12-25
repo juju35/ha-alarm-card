@@ -68,6 +68,7 @@ def stub_frontend():
     with (
         patch("homeassistant.components.frontend.async_setup", return_value=True),
         patch("custom_components.alarm_card.add_extra_js_url") as add_js,
+        patch("custom_components.alarm_card.remove_extra_js_url"),
     ):
         if hasattr(http, "start_http_server_and_save_config"):
             with patch.object(http, "start_http_server_and_save_config"):

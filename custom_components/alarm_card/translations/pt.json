@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Adiciona os cartões de alarme aos seus painéis e um painel Alarme para configurar o Alarmo (modos, zonas, sensores, códigos e ações) no estilo dos cartões. O painel é reservado aos administradores."
+        "description": "Adiciona os cartões de alarme aos seus painéis e um painel Alarme para configurar o Alarmo (modos, zonas, sensores, códigos e ações) no estilo dos cartões. O painel é reservado aos administradores.",
+        "data": {
+          "show_panel": "Mostrar o painel Alarme na barra lateral"
+        },
+        "data_description": {
+          "show_panel": "Desative para usar apenas os cartões. Pode alterar isto a qualquer momento nas opções da integração."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Painel Alarme",
         "description": "As mesmas definições do separador Definições do painel.",
         "data": {
+          "show_panel": "Mostrar o painel Alarme na barra lateral",
           "panel_title": "Título na barra lateral",
           "hide_header": "Ocultar a barra superior",
           "phone_header": "Cabeçalho no telemóvel",
@@ -25,6 +32,7 @@
           "illustration_theme": "Tema da ilustração"
         },
         "data_description": {
+          "show_panel": "Desative para usar apenas os cartões. Pode alterar isto a qualquer momento nas opções da integração.",
           "hide_header": "Os separadores e o botão de menu mantêm-se.",
           "sidebar_badge": "Os sensores que impedem o armar; a vermelho quando o alarme disparou.",
           "entity": "Vazio: o alarme principal do Alarmo, senão a sua primeira zona.",

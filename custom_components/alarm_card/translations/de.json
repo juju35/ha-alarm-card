@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Fügt die Alarmkarten zu deinen Dashboards hinzu und ein Alarm-Panel, um Alarmo (Modi, Bereiche, Sensoren, Codes und Aktionen) im Stil der Karten einzurichten. Das Panel ist Administratoren vorbehalten."
+        "description": "Fügt die Alarmkarten zu deinen Dashboards hinzu und ein Alarm-Panel, um Alarmo (Modi, Bereiche, Sensoren, Codes und Aktionen) im Stil der Karten einzurichten. Das Panel ist Administratoren vorbehalten.",
+        "data": {
+          "show_panel": "Panel Alarm in der Seitenleiste anzeigen"
+        },
+        "data_description": {
+          "show_panel": "Ausschalten, um nur die Karten zu verwenden. Lässt sich jederzeit in den Optionen der Integration ändern."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Alarm-Panel",
         "description": "Dieselben Einstellungen wie im Tab Einstellungen des Panels.",
         "data": {
+          "show_panel": "Panel Alarm in der Seitenleiste anzeigen",
           "panel_title": "Titel in der Seitenleiste",
           "hide_header": "Obere Leiste ausblenden",
           "phone_header": "Kopfzeile auf dem Smartphone",
@@ -25,6 +32,7 @@
           "illustration_theme": "Thema der Illustration"
         },
         "data_description": {
+          "show_panel": "Ausschalten, um nur die Karten zu verwenden. Lässt sich jederzeit in den Optionen der Integration ändern.",
           "hide_header": "Die Tabs und die Menütaste bleiben.",
           "sidebar_badge": "Die Sensoren, die das Scharfschalten verhindern; rot, wenn der Alarm ausgelöst ist.",
           "entity": "Leer: Alarmos Master-Alarm, sonst sein erster Bereich.",

@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Aggiunge le schede allarme alle tue plance e un pannello Allarme per configurare Alarmo (modalità, aree, sensori, codici e azioni) nello stile delle schede. Il pannello è riservato agli amministratori."
+        "description": "Aggiunge le schede allarme alle tue plance e un pannello Allarme per configurare Alarmo (modalità, aree, sensori, codici e azioni) nello stile delle schede. Il pannello è riservato agli amministratori.",
+        "data": {
+          "show_panel": "Mostra il pannello Allarme nella barra laterale"
+        },
+        "data_description": {
+          "show_panel": "Disattivalo per usare solo le schede. Puoi cambiarlo in qualsiasi momento nelle opzioni dell'integrazione."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Pannello Allarme",
         "description": "Le stesse impostazioni della scheda Impostazioni del pannello.",
         "data": {
+          "show_panel": "Mostra il pannello Allarme nella barra laterale",
           "panel_title": "Titolo nella barra laterale",
           "hide_header": "Nascondi la barra superiore",
           "phone_header": "Intestazione sul telefono",
@@ -25,6 +32,7 @@
           "illustration_theme": "Tema dell'illustrazione"
         },
         "data_description": {
+          "show_panel": "Disattivalo per usare solo le schede. Puoi cambiarlo in qualsiasi momento nelle opzioni dell'integrazione.",
           "hide_header": "Le schede e il pulsante menu restano.",
           "sidebar_badge": "I sensori che impediscono l'inserimento; rosso quando l'allarme è scattato.",
           "entity": "Vuoto: l'allarme principale di Alarmo, altrimenti la sua prima area.",

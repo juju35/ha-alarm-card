@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Adaugă cardurile de alarmă în tablourile de bord și un panou Alarmă pentru configurarea Alarmo (moduri, zone, senzori, coduri și acțiuni) în stilul cardurilor. Panoul este rezervat administratorilor."
+        "description": "Adaugă cardurile de alarmă în tablourile de bord și un panou Alarmă pentru configurarea Alarmo (moduri, zone, senzori, coduri și acțiuni) în stilul cardurilor. Panoul este rezervat administratorilor.",
+        "data": {
+          "show_panel": "Afișează panoul Alarmă în bara laterală"
+        },
+        "data_description": {
+          "show_panel": "Dezactivați pentru a folosi doar cardurile. Puteți schimba oricând acest lucru în opțiunile integrării."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Panou Alarmă",
         "description": "Aceleași setări ca fila Setări a panoului.",
         "data": {
+          "show_panel": "Afișează panoul Alarmă în bara laterală",
           "panel_title": "Titlu în bara laterală",
           "hide_header": "Ascunde bara de sus",
           "phone_header": "Antet pe telefon",
@@ -25,6 +32,7 @@
           "illustration_theme": "Tema ilustrației"
         },
         "data_description": {
+          "show_panel": "Dezactivați pentru a folosi doar cardurile. Puteți schimba oricând acest lucru în opțiunile integrării.",
           "hide_header": "Filele și butonul de meniu rămân.",
           "sidebar_badge": "Senzorii care împiedică armarea; roșie când alarma este declanșată.",
           "entity": "Gol: alarma principală Alarmo, altfel prima sa zonă.",

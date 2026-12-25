@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Adds the alarm cards to your dashboards and an Alarm panel to set up Alarmo (modes, areas, sensors, codes and actions) in the cards' style. The panel is for administrators."
+        "description": "Adds the alarm cards to your dashboards and an Alarm panel to set up Alarmo (modes, areas, sensors, codes and actions) in the cards' style. The panel is for administrators.",
+        "data": {
+          "show_panel": "Show the Alarm panel in the sidebar"
+        },
+        "data_description": {
+          "show_panel": "Turn it off to use only the cards. You can change this at any time in the integration's options."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Alarm panel",
         "description": "The same settings as the panel's Settings tab.",
         "data": {
+          "show_panel": "Show the Alarm panel in the sidebar",
           "panel_title": "Sidebar title",
           "hide_header": "Hide the top bar",
           "phone_header": "Header on phones",
@@ -25,6 +32,7 @@
           "illustration_theme": "Illustration theme"
         },
         "data_description": {
+          "show_panel": "Turn it off to use only the cards. You can change this at any time in the integration's options.",
           "hide_header": "The tabs and the menu button stay.",
           "sidebar_badge": "The sensors keeping the alarm from arming; red while it is triggered.",
           "entity": "Empty: Alarmo's master alarm, else its first area.",

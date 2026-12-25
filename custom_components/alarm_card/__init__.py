@@ -9,7 +9,7 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant.components import frontend, panel_custom, websocket_api
-from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
@@ -28,6 +28,7 @@ from .const import (
     CONF_PANEL_TABS,
     CONF_PANEL_TITLE,
     CONF_PHONE_HEADER,
+    CONF_SHOW_PANEL,
     CONF_SIDEBAR_BADGE,
     DOMAIN,
     FRONTEND_URL,
@@ -48,7 +49,7 @@ _LOGGER = logging.getLogger(__name__)
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-# hass.data keys: the card and the badge are added once per run, whatever the entry reloads.
+# hass.data keys: the card is added once per run, whatever the entry reloads; the badge's URL while it is loaded.
 DATA_CARD = f"{DOMAIN}_card"
 DATA_BADGE = f"{DOMAIN}_badge"
 
@@ -74,26 +75,43 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not hass.data.get(DATA_CARD):
         hass.data[DATA_CARD] = True
         await _async_register_card(hass)
-    if not hass.data.get(DATA_BADGE):
-        hass.data[DATA_BADGE] = True
-        _base, badge_url = await _file_url(hass, BADGE_FILENAME)
-        add_extra_js_url(hass, badge_url)
-    await _async_register_panel(hass, entry)
-    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+    await _async_update_panel(hass, entry)
+    entry.async_on_unload(entry.add_update_listener(_async_update_panel))
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+    _remove_panel(hass)
     return True
 
 
-async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Only the sidebar title lives in the panel's registration: the other settings are read by the panel itself."""
+async def _async_update_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Add, rename or remove the panel, and its sidebar badge, after the options.
+
+    Only the sidebar title lives in the panel's registration: the other settings are read by the panel itself.
+    """
+    options = clean_options(entry.options)
+    if not options[CONF_SHOW_PANEL]:
+        _remove_panel(hass)
+        return
+    if DATA_BADGE not in hass.data:
+        _base, badge_url = await _file_url(hass, BADGE_FILENAME)
+        hass.data[DATA_BADGE] = badge_url
+        add_extra_js_url(hass, badge_url)
     panel = hass.data.get(frontend.DATA_PANELS, {}).get(PANEL_URL_PATH)
-    if panel is not None and panel.sidebar_title != clean_options(entry.options)[CONF_PANEL_TITLE]:
+    if panel is not None:
+        if panel.sidebar_title == options[CONF_PANEL_TITLE]:
+            return
         frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
-        await _async_register_panel(hass, entry)
+    await _async_register_panel(hass, entry)
+
+
+@callback
+def _remove_panel(hass: HomeAssistant) -> None:
+    """Take the panel off the sidebar, if it is there, and stop loading its badge."""
+    frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+    if (badge_url := hass.data.pop(DATA_BADGE, None)) is not None:
+        remove_extra_js_url(hass, badge_url)
 
 
 async def _file_url(hass: HomeAssistant, filename: str) -> tuple[str, str]:

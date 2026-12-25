@@ -1,4 +1,4 @@
-"""Config flow for Alarm Card: one entry, whose options are the panel's settings."""
+"""Config flow for Alarm Card: one entry, with or without the panel, whose options are the panel's settings."""
 
 from __future__ import annotations
 
@@ -25,8 +25,10 @@ from .const import (
     CONF_PANEL_TABS,
     CONF_PANEL_TITLE,
     CONF_PHONE_HEADER,
+    CONF_SHOW_PANEL,
     CONF_SIDEBAR_BADGE,
     DEFAULT_PANEL_TITLE,
+    DEFAULT_SHOW_PANEL,
     DEFAULT_SIDEBAR_BADGE,
     DOMAIN,
     HIDE_HEADER_CHOICES,
@@ -48,6 +50,7 @@ def clean_options(options: Mapping[str, Any]) -> dict[str, Any]:
     theme = options.get(CONF_ILLUSTRATION_THEME)
     entity = str(options.get(CONF_ENTITY) or "").strip()
     return {
+        CONF_SHOW_PANEL: bool(options.get(CONF_SHOW_PANEL, DEFAULT_SHOW_PANEL)),
         CONF_PANEL_TITLE: title,
         CONF_HIDE_HEADER: hide if hide in HIDE_HEADER_CHOICES else HIDE_HEADER_OFF,
         CONF_PHONE_HEADER: phone if phone in PHONE_HEADERS else PHONE_HEADERS[0],
@@ -76,6 +79,7 @@ def options_schema(options: Mapping[str, Any]) -> vol.Schema:
     entity = {"suggested_value": o[CONF_ENTITY]} if o[CONF_ENTITY] else {}
     return vol.Schema(
         {
+            vol.Required(CONF_SHOW_PANEL, default=o[CONF_SHOW_PANEL]): BooleanSelector(),
             vol.Required(CONF_PANEL_TITLE, default=o[CONF_PANEL_TITLE]): TextSelector(),
             vol.Required(CONF_HIDE_HEADER, default=o[CONF_HIDE_HEADER]): select(HIDE_HEADER_CHOICES, CONF_HIDE_HEADER),
             vol.Required(CONF_PHONE_HEADER, default=o[CONF_PHONE_HEADER]): select(PHONE_HEADERS, CONF_PHONE_HEADER),
@@ -94,14 +98,15 @@ def options_schema(options: Mapping[str, Any]) -> vol.Schema:
 
 
 class AlarmCardConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Add the integration: nothing to ask, the options hold the panel's settings."""
+    """Add the integration: only asks whether to show the panel, the options hold its settings."""
 
     VERSION = 1
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(title="Alarm Card", data={}, options=clean_options({}))
-        return self.async_show_form(step_id="user")
+            return self.async_create_entry(title="Alarm Card", data={}, options=clean_options(user_input))
+        schema = vol.Schema({vol.Required(CONF_SHOW_PANEL, default=DEFAULT_SHOW_PANEL): BooleanSelector()})
+        return self.async_show_form(step_id="user", data_schema=schema)
 
     @staticmethod
     @callback
@@ -110,7 +115,7 @@ class AlarmCardConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class AlarmCardOptionsFlow(OptionsFlow):
-    """The panel's settings, the same as its Settings tab."""
+    """Whether the panel is shown, and its settings, the same as its Settings tab."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:

@@ -1,7 +1,7 @@
 // The Alarm panel's sidebar badge, loaded on every page by the Alarm Card integration: the number of Alarmo sensors
 // keeping the alarm from arming (open, watched in a mode, neither allowed open nor bypassed), in amber, like Home
 // Assistant's own notifications count; red, with "!" when no sensor is to blame, while an Alarmo alarm is triggered.
-// Off when the panel's "Sidebar badge" setting is off. The last value is kept by the browser, so the sidebar shows
+// Off when the panel's "Sidebar badge" setting is off, or without the panel. The last value is kept by the browser, so the sidebar shows
 // it at once.
 var ALARM_BADGE_KEY = "alarm-card-badge";
 var ALARM_BADGE_EVERY_MS = 15000;
@@ -145,7 +145,8 @@ async function alarmBadgeFollow() {
     alarmBadgeData.at = Date.now();
     try {
       var settings = await hass.callWS({ type: "alarm_card/settings" });
-      alarmBadgeData.enabled = settings.options?.sidebar_badge !== false && settings.alarmo;
+      var options = settings.options || {};
+      alarmBadgeData.enabled = options.show_panel !== false && options.sidebar_badge !== false && settings.alarmo;
       if (alarmBadgeData.enabled) {
         alarmBadgeData.sensors = await hass.callWS({ type: "alarmo/sensors" });
         alarmBadgeData.entities = await hass.callWS({ type: "alarmo/entities" });

@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Añade las tarjetas de alarma a tus paneles y un panel Alarma para configurar Alarmo (modos, zonas, sensores, códigos y acciones) con el estilo de las tarjetas. El panel está reservado a los administradores."
+        "description": "Añade las tarjetas de alarma a tus paneles y un panel Alarma para configurar Alarmo (modos, zonas, sensores, códigos y acciones) con el estilo de las tarjetas. El panel está reservado a los administradores.",
+        "data": {
+          "show_panel": "Mostrar el panel Alarma en la barra lateral"
+        },
+        "data_description": {
+          "show_panel": "Desactívalo para usar solo las tarjetas. Puedes cambiarlo en cualquier momento en las opciones de la integración."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Panel Alarma",
         "description": "Los mismos ajustes que la pestaña Ajustes del panel.",
         "data": {
+          "show_panel": "Mostrar el panel Alarma en la barra lateral",
           "panel_title": "Título en la barra lateral",
           "hide_header": "Ocultar la barra superior",
           "phone_header": "Encabezado en el móvil",
@@ -25,6 +32,7 @@
           "illustration_theme": "Tema de la ilustración"
         },
         "data_description": {
+          "show_panel": "Desactívalo para usar solo las tarjetas. Puedes cambiarlo en cualquier momento en las opciones de la integración.",
           "hide_header": "Las pestañas y el botón de menú se mantienen.",
           "sidebar_badge": "Los sensores que impiden armar; en rojo cuando la alarma está disparada.",
           "entity": "Vacío: la alarma maestra de Alarmo, si no su primera zona.",

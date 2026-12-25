@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Pievieno signalizācijas kartītes jūsu informācijas paneļiem un paneli Signalizācija Alarmo iestatīšanai (režīmi, zonas, sensori, kodi un darbības) kartīšu stilā. Panelis paredzēts administratoriem."
+        "description": "Pievieno signalizācijas kartītes jūsu informācijas paneļiem un paneli Signalizācija Alarmo iestatīšanai (režīmi, zonas, sensori, kodi un darbības) kartīšu stilā. Panelis paredzēts administratoriem.",
+        "data": {
+          "show_panel": "Rādīt paneli Signalizācija sānjoslā"
+        },
+        "data_description": {
+          "show_panel": "Izslēdziet, lai izmantotu tikai kartītes. To jebkurā laikā var mainīt integrācijas opcijās."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Panelis Signalizācija",
         "description": "Tie paši iestatījumi kā paneļa cilnē Iestatījumi.",
         "data": {
+          "show_panel": "Rādīt paneli Signalizācija sānjoslā",
           "panel_title": "Virsraksts sānjoslā",
           "hide_header": "Paslēpt augšējo joslu",
           "phone_header": "Galvene tālrunī",
@@ -25,6 +32,7 @@
           "illustration_theme": "Ilustrācijas tēma"
         },
         "data_description": {
+          "show_panel": "Izslēdziet, lai izmantotu tikai kartītes. To jebkurā laikā var mainīt integrācijas opcijās.",
           "hide_header": "Cilnes un izvēlnes poga paliek.",
           "sidebar_badge": "Sensori, kas neļauj ieslēgt signalizāciju; sarkans, kad signalizācija nostrādājusi.",
           "entity": "Tukšs: Alarmo galvenā signalizācija, citādi tās pirmā zona.",
