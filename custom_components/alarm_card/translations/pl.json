@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Dodaje karty alarmu do pulpitów oraz panel Alarm do konfiguracji Alarmo (tryby, strefy, czujniki, kody i akcje) w stylu kart. Panel jest dostępny tylko dla administratorów."
+        "description": "Dodaje karty alarmu do pulpitów oraz panel Alarm do konfiguracji Alarmo (tryby, strefy, czujniki, kody i akcje) w stylu kart. Panel jest dostępny tylko dla administratorów.",
+        "data": {
+          "show_panel": "Pokaż panel Alarm na pasku bocznym"
+        },
+        "data_description": {
+          "show_panel": "Wyłącz, aby używać tylko kart. Możesz to zmienić w każdej chwili w opcjach integracji."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Panel Alarm",
         "description": "Te same ustawienia co karta Ustawienia panelu.",
         "data": {
+          "show_panel": "Pokaż panel Alarm na pasku bocznym",
           "panel_title": "Tytuł na pasku bocznym",
           "hide_header": "Ukryj górny pasek",
           "phone_header": "Nagłówek na telefonie",
@@ -25,6 +32,7 @@
           "illustration_theme": "Motyw ilustracji"
         },
         "data_description": {
+          "show_panel": "Wyłącz, aby używać tylko kart. Możesz to zmienić w każdej chwili w opcjach integracji.",
           "hide_header": "Karty i przycisk menu pozostają.",
           "sidebar_badge": "Czujniki blokujące uzbrojenie; czerwona, gdy alarm jest wyzwolony.",
           "entity": "Puste: alarm główny Alarmo, w przeciwnym razie jego pierwsza strefa.",

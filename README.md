@@ -86,7 +86,7 @@ Or manually:
 3. Open **Alarm Card**, click **Install** and restart Home Assistant
 <!-- ha-marketplace:exclude-end -->
 
-Then add the integration: **Settings → Devices & services → Add integration → Alarm Card**. It adds the cards to your dashboard resources (in YAML mode they load on every page instead) and the **Alarm** panel to the sidebar.
+Then add the integration: **Settings → Devices & services → Add integration → Alarm Card**. It adds the cards to your dashboard resources (in YAML mode they load on every page instead) and the **Alarm** panel to the sidebar. For the cards alone, see [Cards without the panel](#cards-without-the-panel).
 
 ### Upgrading from 1.x (dashboard plugin)
 
@@ -131,6 +131,10 @@ Everything is read and written through Alarmo's API, so Alarmo's entities, its o
 | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/panel-timeline.png" alt="panel timeline" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/panel-timeline-dark.png" alt="panel timeline dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/phone.png" alt="On a phone" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/phone-dark.png" alt="On a phone, dark" width="260"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/phone-tall.png" alt="On a phone, tall header" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/phone-tall-dark.png" alt="On a phone, tall header, dark" width="260"> |
+
+### Cards without the panel
+
+Turn off **Show the Alarm panel in the sidebar** when adding the integration, or later in **Settings → Devices & services → Alarm Card → Configure**: the panel goes at once, with its sidebar badge, and the cards stay, without their button to the panel. The panel's settings are kept for when it is turned back on, and Alarmo's own panel is not affected.
 
 ## Configuration
 

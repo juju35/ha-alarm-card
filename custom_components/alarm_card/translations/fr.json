@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Ajoute les cartes d'alarme à vos tableaux de bord et un panneau Alarme pour configurer Alarmo (modes, zones, capteurs, codes et actions) dans le style des cartes. Le panneau est réservé aux administrateurs."
+        "description": "Ajoute les cartes d'alarme à vos tableaux de bord et un panneau Alarme pour configurer Alarmo (modes, zones, capteurs, codes et actions) dans le style des cartes. Le panneau est réservé aux administrateurs.",
+        "data": {
+          "show_panel": "Afficher le panneau Alarme dans la barre latérale"
+        },
+        "data_description": {
+          "show_panel": "Désactivez-le pour n'utiliser que les cartes. Modifiable à tout moment dans les options de l'intégration."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Panneau Alarme",
         "description": "Les mêmes réglages que l'onglet Réglages du panneau.",
         "data": {
+          "show_panel": "Afficher le panneau Alarme dans la barre latérale",
           "panel_title": "Titre dans la barre latérale",
           "hide_header": "Masquer la barre du haut",
           "phone_header": "En-tête sur téléphone",
@@ -25,6 +32,7 @@
           "illustration_theme": "Thème de l'illustration"
         },
         "data_description": {
+          "show_panel": "Désactivez-le pour n'utiliser que les cartes. Modifiable à tout moment dans les options de l'intégration.",
           "hide_header": "Les onglets et le bouton menu restent.",
           "sidebar_badge": "Les capteurs qui empêchent l'armement ; rouge quand l'alarme est déclenchée.",
           "entity": "Vide : l'alarme maître d'Alarmo, sinon sa première zone.",

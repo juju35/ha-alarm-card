@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Tilføjer alarmkortene til dine dashboards og et Alarm-panel til at opsætte Alarmo (tilstande, områder, sensorer, koder og handlinger) i kortenes stil. Panelet er for administratorer."
+        "description": "Tilføjer alarmkortene til dine dashboards og et Alarm-panel til at opsætte Alarmo (tilstande, områder, sensorer, koder og handlinger) i kortenes stil. Panelet er for administratorer.",
+        "data": {
+          "show_panel": "Vis panelet Alarm i sidepanelet"
+        },
+        "data_description": {
+          "show_panel": "Slå det fra for kun at bruge kortene. Du kan altid ændre det i integrationens indstillinger."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Alarm-panel",
         "description": "De samme indstillinger som panelets fane Indstillinger.",
         "data": {
+          "show_panel": "Vis panelet Alarm i sidepanelet",
           "panel_title": "Titel i sidebjælken",
           "hide_header": "Skjul topbjælken",
           "phone_header": "Sidehoved på telefon",
@@ -25,6 +32,7 @@
           "illustration_theme": "Illustrationens tema"
         },
         "data_description": {
+          "show_panel": "Slå det fra for kun at bruge kortene. Du kan altid ændre det i integrationens indstillinger.",
           "hide_header": "Fanerne og menuknappen bliver.",
           "sidebar_badge": "Sensorerne, der forhindrer tilkobling; rød, når alarmen er udløst.",
           "entity": "Tom: Alarmos masteralarm, ellers dens første område.",

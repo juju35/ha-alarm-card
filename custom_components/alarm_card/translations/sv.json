@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Lägger till larmkorten i dina instrumentpaneler och en Larm-panel för att ställa in Alarmo (lägen, områden, sensorer, koder och åtgärder) i kortens stil. Panelen är för administratörer."
+        "description": "Lägger till larmkorten i dina instrumentpaneler och en Larm-panel för att ställa in Alarmo (lägen, områden, sensorer, koder och åtgärder) i kortens stil. Panelen är för administratörer.",
+        "data": {
+          "show_panel": "Visa panelen Larm i sidofältet"
+        },
+        "data_description": {
+          "show_panel": "Stäng av för att bara använda korten. Du kan ändra detta när som helst i integrationens alternativ."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Larm-panel",
         "description": "Samma inställningar som panelens flik Inställningar.",
         "data": {
+          "show_panel": "Visa panelen Larm i sidofältet",
           "panel_title": "Titel i sidofältet",
           "hide_header": "Dölj toppfältet",
           "phone_header": "Sidhuvud på telefon",
@@ -25,6 +32,7 @@
           "illustration_theme": "Illustrationens tema"
         },
         "data_description": {
+          "show_panel": "Stäng av för att bara använda korten. Du kan ändra detta när som helst i integrationens alternativ.",
           "hide_header": "Flikarna och menyknappen finns kvar.",
           "sidebar_badge": "Sensorerna som hindrar larmet från att aktiveras; röd när larmet har utlösts.",
           "entity": "Tomt: Alarmos huvudlarm, annars dess första område.",

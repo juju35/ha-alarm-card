@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.7.0 - 2026-12-25
 
 ### Features
 - **Cards**: a round button at the top right of the header opens the panel. Only the administrators see it, like the panel.
+- **Cards without the panel**: a *Show the Alarm panel in the sidebar* option, when adding the integration and in its options (Settings → Devices & services → Alarm Card → Configure). On by default; turned off, the cards stay and their button to the panel goes. The panel's settings are kept.
 
 ## 2.6.0 - 2026-12-22
 

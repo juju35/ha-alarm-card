@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Dodaje kartice alarma na vaše kontrolne table i panel Alarm za podešavanje Alarmo (režimi, zone, senzori, kodovi i akcije) u stilu kartica. Panel je namenjen administratorima."
+        "description": "Dodaje kartice alarma na vaše kontrolne table i panel Alarm za podešavanje Alarmo (režimi, zone, senzori, kodovi i akcije) u stilu kartica. Panel je namenjen administratorima.",
+        "data": {
+          "show_panel": "Prikaži panel Alarm u bočnoj traci"
+        },
+        "data_description": {
+          "show_panel": "Isključite da biste koristili samo kartice. Ovo možete promeniti u svakom trenutku u opcijama integracije."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Panel Alarm",
         "description": "Ista podešavanja kao kartica Podešavanja u panelu.",
         "data": {
+          "show_panel": "Prikaži panel Alarm u bočnoj traci",
           "panel_title": "Naslov u bočnoj traci",
           "hide_header": "Sakrij gornju traku",
           "phone_header": "Zaglavlje na telefonu",
@@ -25,6 +32,7 @@
           "illustration_theme": "Tema ilustracije"
         },
         "data_description": {
+          "show_panel": "Isključite da biste koristili samo kartice. Ovo možete promeniti u svakom trenutku u opcijama integracije.",
           "hide_header": "Kartice i dugme menija ostaju.",
           "sidebar_badge": "Senzori koji sprečavaju uključivanje; crvena kada je alarm aktiviran.",
           "entity": "Prazno: glavni alarm Alarmo, inače njegova prva zona.",

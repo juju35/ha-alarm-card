@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Doda kartice alarma na vaše nadzorne plošče in ploščo Alarm za nastavitev Alarmo (načini, območja, senzorji, kode in dejanja) v slogu kartic. Plošča je namenjena skrbnikom."
+        "description": "Doda kartice alarma na vaše nadzorne plošče in ploščo Alarm za nastavitev Alarmo (načini, območja, senzorji, kode in dejanja) v slogu kartic. Plošča je namenjena skrbnikom.",
+        "data": {
+          "show_panel": "Prikaži ploščo Alarm v stranski vrstici"
+        },
+        "data_description": {
+          "show_panel": "Izklopite, če želite uporabljati samo kartice. To lahko kadar koli spremenite v možnostih integracije."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Plošča Alarm",
         "description": "Enake nastavitve kot zavihek Nastavitve na plošči.",
         "data": {
+          "show_panel": "Prikaži ploščo Alarm v stranski vrstici",
           "panel_title": "Naslov v stranski vrstici",
           "hide_header": "Skrij zgornjo vrstico",
           "phone_header": "Glava na telefonu",
@@ -25,6 +32,7 @@
           "illustration_theme": "Tema ilustracije"
         },
         "data_description": {
+          "show_panel": "Izklopite, če želite uporabljati samo kartice. To lahko kadar koli spremenite v možnostih integracije.",
           "hide_header": "Zavihki in gumb menija ostanejo.",
           "sidebar_badge": "Senzorji, ki preprečujejo vklop; rdeča, ko je alarm sprožen.",
           "entity": "Prazno: glavni alarm Alarmo, sicer njegovo prvo območje.",

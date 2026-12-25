@@ -17,6 +17,7 @@ from custom_components.alarm_card.config_flow import clean_options
 from custom_components.alarm_card.const import DOMAIN, PANEL_URL_PATH, VERSION
 
 DEFAULTS = {
+    "show_panel": True,
     "panel_title": "Alarm",
     "hide_header": "off",
     "phone_header": "normal",
@@ -134,6 +135,37 @@ async def test_config_flow_creates_one_entry_with_the_default_options(hass: Home
     again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert again["type"] is FlowResultType.ABORT
     assert again["reason"] == "single_instance_allowed"
+
+
+async def test_the_cards_can_be_added_without_the_panel(hass: HomeAssistant, stub_frontend) -> None:
+    await async_setup_component(hass, "http", {})
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"show_panel": False})
+    assert result["options"] == {**DEFAULTS, "show_panel": False}
+    await hass.async_block_till_done()
+    assert _panel(hass) is None
+    urls = [c.args[1] for c in stub_frontend.call_args_list]
+    assert not any("/alarm-badge.js" in u for u in urls)
+    resources, _mode = _lovelace_resources(hass.data["lovelace"])
+    assert any("/alarm-card.js" in item["url"] for item in resources.async_items())
+
+
+async def test_the_panel_goes_and_comes_back_with_its_option(hass: HomeAssistant) -> None:
+    await async_setup_component(hass, "http", {})
+    entry = await _setup(hass, {"panel_title": "Security"})
+    assert _panel(hass) is not None
+    for shown in (False, True):
+        with (
+            patch("custom_components.alarm_card.add_extra_js_url") as add,
+            patch("custom_components.alarm_card.remove_extra_js_url") as remove,
+        ):
+            flow = await hass.config_entries.options.async_init(entry.entry_id)
+            await hass.config_entries.options.async_configure(flow["flow_id"], {"show_panel": shown})
+            await hass.async_block_till_done()
+        assert (_panel(hass) is not None) is shown
+        assert (add.called, remove.called) == (shown, not shown)
+        # The panel's own settings are kept.
+        assert entry.options["panel_title"] == "Security"
 
 
 async def test_options_flow_saves_the_panel_settings(hass: HomeAssistant) -> None:

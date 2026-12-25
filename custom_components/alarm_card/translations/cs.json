@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Alarm Card",
-        "description": "Přidá karty alarmu na vaše ovládací panely a panel Alarm pro nastavení Alarmo (režimy, zóny, senzory, kódy a akce) ve stylu karet. Panel je určen administrátorům."
+        "description": "Přidá karty alarmu na vaše ovládací panely a panel Alarm pro nastavení Alarmo (režimy, zóny, senzory, kódy a akce) ve stylu karet. Panel je určen administrátorům.",
+        "data": {
+          "show_panel": "Zobrazit panel Alarm v postranním panelu"
+        },
+        "data_description": {
+          "show_panel": "Vypněte, chcete-li používat pouze karty. Můžete to kdykoli změnit v možnostech integrace."
+        }
       }
     },
     "abort": {
@@ -16,6 +22,7 @@
         "title": "Panel Alarm",
         "description": "Stejná nastavení jako záložka Nastavení panelu.",
         "data": {
+          "show_panel": "Zobrazit panel Alarm v postranním panelu",
           "panel_title": "Název v postranním panelu",
           "hide_header": "Skrýt horní lištu",
           "phone_header": "Záhlaví v telefonu",
@@ -25,6 +32,7 @@
           "illustration_theme": "Téma ilustrace"
         },
         "data_description": {
+          "show_panel": "Vypněte, chcete-li používat pouze karty. Můžete to kdykoli změnit v možnostech integrace.",
           "hide_header": "Záložky a tlačítko nabídky zůstávají.",
           "sidebar_badge": "Senzory, které brání aktivaci; červený, když je alarm spuštěn.",
           "entity": "Prázdné: hlavní alarm Alarmo, jinak jeho první zóna.",
