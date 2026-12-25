@@ -37,7 +37,7 @@ export const MINI_STYLE = `
   }
   .pad-wrap { padding: 8px 12px 12px; }
   /* Illustrated header: the round arm / disarm buttons in a column under the detail button, 24 px frosted discs like
-     it (columns of two, added to the left); the shield, the radar and the text make room. */
+     it (columns of two, added to the left); the shield, the picture and the text make room. */
   ha-card .banner .zoom { top: 4px; }
   /* The button to the panel: under the detail button (or on narrow cards, whose arm / disarm buttons go under the banner),
      else at its left, the picture as beside two columns of arm / disarm buttons (see cols in _render). */
@@ -58,20 +58,11 @@ export const MINI_STYLE = `
   ha-card .banner.has-modes .al-scene svg { right: calc(16px + var(--al-x)); }
   ha-card .banner.has-modes .htext { right: calc(var(--al-scene-w) + 30px + var(--al-x)); }
   ha-card .banner.alarm.has-modes::before { background: radial-gradient(circle at calc(100% - 56px - var(--al-x)) 40px, color-mix(in srgb, var(--c) 35%, transparent), transparent 70%); }
-  /* The radar narrows by the buttons' width (the text keeps its room): what would come too close to the text is left out. */
-  ha-card .banner.has-modes:is(.cols-2, .cols-3) :is(.al-cam, .al-rec), ha-card .banner.has-modes.cols-3 :is(.al-node-window, .al-link-window) { display: none; }
-  @container al-card (max-width: 415px) { ha-card .banner.has-modes.cols-1 :is(.al-cam, .al-rec) { display: none; } }
-  @container al-card (max-width: 388px) { ha-card .banner.has-modes.cols-1 :is(.al-node-window, .al-link-window) { display: none; } }
-  @container al-card (max-width: 354px) { ha-card .banner.has-modes.cols-1 :is(.al-node-motion, .al-link-motion) { display: none; } }
-  @container al-card (max-width: 346px) { ha-card .banner.has-modes.cols-1 :is(.al-node-door, .al-link-door) { display: none; } }
-  @container al-card (max-width: 314px) { ha-card .banner.has-modes.cols-1 :is(.al-node-siren, .al-link-siren) { display: none; } }
-  @container al-card (max-width: 416px) { ha-card .banner.has-modes.cols-2 :is(.al-node-window, .al-link-window) { display: none; } }
-  @container al-card (max-width: 382px) { ha-card .banner.has-modes.cols-2 :is(.al-node-motion, .al-link-motion) { display: none; } }
-  @container al-card (max-width: 374px) { ha-card .banner.has-modes.cols-2 :is(.al-node-door, .al-link-door) { display: none; } }
-  @container al-card (max-width: 342px) { ha-card .banner.has-modes.cols-2 :is(.al-node-siren, .al-link-siren) { display: none; } }
-  @container al-card (max-width: 410px) { ha-card .banner.has-modes.cols-3 :is(.al-node-motion, .al-link-motion) { display: none; } }
-  @container al-card (max-width: 402px) { ha-card .banner.has-modes.cols-3 :is(.al-node-door, .al-link-door) { display: none; } }
-  @container al-card (max-width: 370px) { ha-card .banner.has-modes.cols-3 :is(.al-node-siren, .al-link-siren) { display: none; } }
+  /* The picture narrows by the buttons' width (the text keeps its room): what would come too close to the text is left out. */
+  ha-card .banner.has-modes:is(.cols-2, .cols-3) .al-tree, ha-card .banner.has-modes.cols-3 .al-cam { display: none; }
+  @container al-card (max-width: 415px) { ha-card .banner.has-modes.cols-1 .al-tree { display: none; } }
+  @container al-card (max-width: 388px) { ha-card .banner.has-modes.cols-1 .al-cam { display: none; } }
+  @container al-card (max-width: 416px) { ha-card .banner.has-modes.cols-2 .al-cam { display: none; } }
   /* Phone width with more than two buttons: they go back to a row under the banner, which keeps the title its room. */
   .mini-row { display: none; padding: 8px 12px; }
   .mini-row .controls { flex: 1 1 auto; justify-content: flex-end; }

@@ -41,28 +41,28 @@ export const BASE_STYLE = `
   .name { font-size: 16px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .warning { padding: 16px; color: ${textColor("var(--al-wait)")}; }
-  /* The state "shield" is a frosted-glass emblem. The box only sizes it (72/52/40 px set elsewhere); the SVG
-     fills it. Accent colours come from var(--c); the two gradients are literal white (WebKit/Safari-safe). */
+  /* The state shield. The box only sizes it (72/52/40 px set elsewhere); the SVG fills it. Its colours come from
+     var(--c), in CSS (WebKit/Safari-safe). */
   .shield { flex: none; display: grid; place-items: center; color: var(--c); }
-  /* overflow: hidden clips the enlarged emblem's off-shield geometry to the badge (so nothing leaves the card);
+  /* overflow: hidden clips the enlarged shield's off-shield geometry to the badge (so nothing leaves the card);
      the shield and the trigger shockwaves live inside the view box, and the glow is the element's own filter,
      so neither is lost. */
   .shield .sc { width: 100%; height: 100%; display: block; overflow: hidden;
                 filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c) 26%, transparent)); transition: filter .4s ease; }
-  .sc-tint { fill: var(--c); fill-opacity: .14; }
-  .sc-ring { fill: none; stroke: var(--c); stroke-width: 3; stroke-linejoin: round; }
-  .sc-guard { fill: none; stroke: var(--c); stroke-width: 1; }
-  .sc-guard.g1 { opacity: .3; } .sc-guard.g2 { opacity: .18; }
-  .sc-highlight { fill: none; stroke: #fff; stroke-opacity: .4; stroke-width: 1.6; stroke-linecap: round; }
-  .sc-lock { fill: var(--c); }
-  .sc-lock-shackle { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
-                     transform-box: view-box; transform-origin: 64px 58px; transition: transform .5s cubic-bezier(.4, 1.4, .5, 1); }
+  .sc-light { stop-color: color-mix(in srgb, var(--c) 32%, #fff); } .sc-main { stop-color: var(--c); } .sc-deep { stop-color: color-mix(in srgb, var(--c) 68%, #000); }
+  .sc-half { fill: color-mix(in srgb, var(--c) 60%, #000); opacity: .28; }
+  .sc-ring { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linejoin: round; }
+  .sc-highlight { fill: none; stroke: #fff; stroke-opacity: .75; stroke-width: 2.4; stroke-linecap: round; }
+  .sc-lock { fill: #fff; }
+  .sc-keyhole { stroke: color-mix(in srgb, var(--c) 68%, #000); stroke-width: 3; stroke-linecap: round; }
+  .sc-lock-shackle { fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round;
+                     transform-box: view-box; transform-origin: 66.4px 53px; transition: transform .5s cubic-bezier(.4, 1.4, .5, 1); }
   /* disarmed / idle: the padlock is open; every armed/arming/triggered state closes it */
-  .shield.off .sc-lock-shackle, .shield.idle .sc-lock-shackle { transform: rotate(-26deg) translateX(-4px); }
-  .sc-secure, .sc-shock, .sc-ringdraw { fill: none; stroke: var(--c); opacity: 0; transform-box: view-box; transform-origin: 60px 56px; }
-  .sc-secure { stroke-width: 2; } .sc-shock { stroke-width: 2.5; }
+  .shield.off .sc-lock-shackle, .shield.idle .sc-lock-shackle { transform: rotate(24deg) translateY(-2.4px); }
+  .sc-secure, .sc-shock, .sc-ringdraw { fill: none; stroke: #fff; opacity: 0; transform-box: view-box; transform-origin: 60px 56px; }
+  .sc-secure { stroke-width: 2; } .sc-shock { stroke: var(--c); stroke-width: 2.5; }
   .sc-ringdraw { stroke-width: 2.4; stroke-linecap: round; }
-  /* motion: a specular highlight glides across the glass */
+  /* motion: a gleam glides across the shield */
   .sc-gleam { transform-box: view-box; transform-origin: center; animation: al-gleam 5s ease-in-out infinite; }
   /* disarmed / idle: slow, quiet */
   .shield.off .sc-gleam, .shield.idle .sc-gleam { animation-duration: 6.5s; }
@@ -74,10 +74,12 @@ export const BASE_STYLE = `
     filter: drop-shadow(0 0 8px color-mix(in srgb, var(--c) 46%, transparent)); }
   .shield.home .sc-secure, .shield.away .sc-secure, .shield.night .sc-secure,
   .shield.vacation .sc-secure, .shield.custom .sc-secure { animation: al-secure 3.2s ease-out infinite; }
-  /* triggered: the glow swells and shockwaves burst past the shield */
+  /* triggered: the shield flashes, its glow swells and shockwaves burst past it */
+  .shield.alarm .sc-body { animation: al-flash 1.1s ease-in-out infinite; }
   .shield.alarm .sc { animation: al-glow 1.1s ease-in-out infinite; }
   .shield.alarm .sc-shock { animation: al-shock 1.4s ease-out infinite; }
   .shield.alarm .s2 { animation-delay: .6s; }
+  @keyframes al-flash { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
   @keyframes al-gleam { 0% { transform: translateX(-46px); } 55%, 100% { transform: translateX(52px); } }
   @keyframes al-ringdraw { 0% { stroke-dashoffset: 170; opacity: .2; } 60% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
   @keyframes al-secure { 0% { opacity: .5; transform: scale(.82); } 70%, 100% { opacity: 0; transform: scale(1.3); } }

@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Visa kamerorna endast när larmet har gått",
   cameras_on_alarm_helper: "Av: visas alltid",
   illustration: "Illustrerad rubrik",
-  illustration_helper: "Radar, sensorer, kamera och sköld som följer larmets läge; av: den klassiska rubriken",
+  illustration_helper: "Kamera och sköld som följer larmets läge; av: den klassiska rubriken",
   illustration_theme: "Illustrationens tema",
   theme_auto: "Automatiskt (följer temat)",
   theme_day: "Dag",

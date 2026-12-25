@@ -1031,14 +1031,14 @@ test("editor: a name field for each sensor, camera and button, saved as { entity
   assert.deepEqual(plain(editor.events.at(-1).detail.config).buttons, [{ entity: "switch.camera_plugs", name: "Plugs" }, "script.lights_off"]);
 });
 
-test("illustrated header: the radar, the big state shield, the ground strip and the state icon in the state colour", () => {
+test("illustrated header: the garden, the big state shield, the grass and the state icon in the state colour", () => {
   for (const Cls of [al.AlarmCard, al.AlarmMiniCard]) {
     const html = newCard(makeHass(armedAway), {}, Cls).shadowRoot.innerHTML;
     assert.match(html, /class="banner away[ "]/);
     assert.match(html, /class="al-ground"/);
     assert.match(html, /class="al-scene"/);
     assert.match(html, /class="al-cam"/);
-    assert.equal((html.match(/class="al-node /g) || []).length, 4);
+    assert.equal((html.match(/class="al-wave"/g) || []).length, 2);
     assert.match(html, /class="al-shield clickable"[^>]*><div class="shield away">/);
     assert.match(html, /class="ibadge"><svg class="icon "/);
     assert.match(html, /\.banner \{[^}]*height: 90px/);

@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Pokaż kamery tylko podczas alarmu",
   cameras_on_alarm_helper: "Wyłączone: zawsze widoczne",
   illustration: "Ilustrowany nagłówek",
-  illustration_helper: "Radar, czujniki, kamera i tarcza zgodne ze stanem alarmu; wyłączone: klasyczny nagłówek",
+  illustration_helper: "Kamera i tarcza zgodne ze stanem alarmu; wyłączone: klasyczny nagłówek",
   illustration_theme: "Motyw ilustracji",
   theme_auto: "Automatycznie (według motywu)",
   theme_day: "Dzień",

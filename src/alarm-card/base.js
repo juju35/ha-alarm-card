@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { ICONS } from "./header.js";
 import { MODE_ICON } from "./core.js";
-import { FAILED_ARM_MS, STATE_ICON, alarmRadar, claimFailure, entityList, esc, failedMode, firstPanel, fmtCountdown, fmtDuration, isNight, lang, logo, morph, normalize, remaining, sameSig, shield, stateClass, supportedModes, svgIcon, t, textWidth } from "./helpers.js";
+import { FAILED_ARM_MS, STATE_ICON, alarmGarden, claimFailure, entityList, esc, failedMode, firstPanel, fmtCountdown, fmtDuration, isNight, lang, logo, morph, normalize, remaining, sameSig, shield, stateClass, supportedModes, svgIcon, t, textWidth } from "./helpers.js";
 import { BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, PAD_ACTIONS, isOutside, watchOutside } from "./styles.js";
 import { STRINGS } from "./i18n/strings.js";
 
@@ -630,7 +630,7 @@ export class AlarmBase extends HTMLElement {
   }
 
   // The illustrated header (illustration: false keeps the classic one): the round state icon, the title and
-  // the state (with `detail` after it) at the left, the radar and the big state shield at the right.
+  // the state (with `detail` after it) at the left, the garden and the big state shield at the right.
   _illustrated() {
     return this._config.illustration !== false;
   }
@@ -647,7 +647,7 @@ export class AlarmBase extends HTMLElement {
     const ent = esc(st.entity_id);
     return `<div class="banner ${cls}${isNight(this._hass, c) ? " dark" : ""}${zoom || open ? " has-zoom" : ""}${zoom && open ? " has-two" : ""}${modes}">
         <div class="al-ground" aria-hidden="true"></div>
-        ${alarmRadar(this._uid)}
+        ${alarmGarden(this._uid)}
         <div class="al-shield clickable" role="button" tabindex="0" aria-label="${esc(this._stateText(st))}" data-entity="${ent}">${shield(st.state, this._uid)}</div>
         <div class="header htext">
           ${showBadge ? `<div class="ibadge">${svgIcon(STATE_ICON[cls] || ICONS.shield)}</div>` : ""}

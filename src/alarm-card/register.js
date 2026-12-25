@@ -4,7 +4,7 @@
 import { pickerDefine } from "./card-picker.js";
 import { ICONS, VERSION } from "./header.js";
 import { MODES } from "./core.js";
-import { SCENE_STYLE, STATE_ICON, alarmRadar, esc, isNight, shield, stateClass, svgIcon } from "./helpers.js";
+import { SCENE_STYLE, STATE_ICON, alarmGarden, esc, isNight, shield, stateClass, svgIcon } from "./helpers.js";
 import { BASE_STYLE } from "./styles.js";
 import { AlarmCard } from "./full-card.js";
 import { AlarmMiniCard } from "./mini-card.js";
@@ -20,7 +20,7 @@ define("alarm-mini-card-editor", AlarmMiniCardEditor);
 
 // The Alarm panel (alarm-panel.js, served by the integration) imports this file and draws its header with the
 // card's own picture, styles and helpers.
-window.AlarmCardKit = { VERSION, alarmRadar, shield, isNight, stateClass, esc, svgIcon, ICONS, STATE_ICON, MODES, BASE_STYLE, SCENE_STYLE };
+window.AlarmCardKit = { VERSION, alarmGarden, shield, isNight, stateClass, esc, svgIcon, ICONS, STATE_ICON, MODES, BASE_STYLE, SCENE_STYLE };
 
 window.customCards = window.customCards || [];
 for (const card of [

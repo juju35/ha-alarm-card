@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Camera's alleen tonen bij een alarm",
   cameras_on_alarm_helper: "Uit: altijd getoond",
   illustration: "Geïllustreerde koptekst",
-  illustration_helper: "Radar, sensoren, camera en schild volgen de alarmstatus; uit: de klassieke koptekst",
+  illustration_helper: "Camera en schild volgen de alarmstatus; uit: de klassieke koptekst",
   illustration_theme: "Thema van de illustratie",
   theme_auto: "Automatisch (volgt het thema)",
   theme_day: "Dag",
