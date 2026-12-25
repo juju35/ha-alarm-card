@@ -341,11 +341,14 @@ export class AlarmBase extends HTMLElement {
     const path = ev.composedPath();
     const el = path.find((n) => n.dataset && (n.dataset.entity || n.dataset.action));
     if (!this._confirm && !PAD_ACTIONS.has(el?.dataset.action) && Date.now() - (this._confirmClosedAt ?? 0) < CONFIRM_GUARD_MS) {
+      // The button to the panel is a link: its click stopped here, the browser would load the whole page.
+      if (path.some((n) => n.className === "open-panel")) ev.preventDefault();
       ev.stopPropagation();
       return;
     }
     // Popup open: only its buttons and the backdrop itself (outside the dialog) act.
     if (this._confirm) {
+      if (path.some((n) => n.className === "open-panel")) ev.preventDefault();
       ev.stopPropagation();
       const action = el?.dataset.action;
       if (action === "confirm_ok") {
