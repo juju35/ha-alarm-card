@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **New illustrated header**, on the cards and the panel: the big state shield in a garden, with a camera on its mast, by day or by night. The state colours, the title, the pill and the buttons stay as they were. Once armed the padlock closes, the shield sends out its waves and the camera turns; while the alarm is triggered, the shield flashes.
+
 ## 2.7.0 - 2026-12-25
 
 ### Features

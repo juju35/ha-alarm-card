@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Vis kun kameraerne, når alarmen er udløst",
   cameras_on_alarm_helper: "Fra: altid vist",
   illustration: "Illustreret overskrift",
-  illustration_helper: "Radar, sensorer, kamera og skjold følger alarmens tilstand; fra: den klassiske overskrift",
+  illustration_helper: "Kamera og skjold følger alarmens tilstand; fra: den klassiske overskrift",
   illustration_theme: "Illustrationens tema",
   theme_auto: "Automatisk (følger temaet)",
   theme_day: "Dag",

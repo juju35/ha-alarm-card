@@ -35,7 +35,7 @@ The cards work with any [alarm control panel](https://www.home-assistant.io/inte
 - Two cards: a full **Alarm Card** and a compact, single-row **Alarm Mini Card** (state, countdown and one-tap buttons)
 - Button to the panel at the top right of the header (administrators, like the panel)
 - Detail button at the top right of the mini card: it switches to the full card and back; a click anywhere outside the card brings the compact view back. On the illustrated header, the compact view's round arm / disarm buttons stand under it, in columns of two added to the left (back to a row under the banner at phone width when there are more than two); the zoomed view keeps them under the header. On the classic header, when the card is too narrow for all its buttons (every arm mode at the default 6 columns), they move to a second row under the name
-- Illustrated header: a surveillance radar around the big state shield — range rings, a sweep with a fading trail, four sensors (door, motion, window, siren) linked to the centre and a surveillance camera with its field of view and a REC light. Grey and still when disarmed; once armed, everything takes the state colour, the sweep turns, each sensor pings as it passes and the camera pans (infrared LEDs at night); amber and blinking during the exit / entry delay; red, fast and pulsing when triggered. Day and night versions (night with the dark theme), and a round state icon in the state colour
+- Illustrated header: the big state shield in a garden, with a surveillance camera on its mast. Still when disarmed, the padlock open; once armed, the shield, its waves and the camera's beam take the state colour and the camera turns (infrared LEDs at night); amber and faster during the exit / entry delay; red, the shield flashing, when triggered. Day and night versions (stars and the moon with the dark theme), and a round state icon in the state colour
 - State shield colored by state and mode (disarmed, home, away, night, vacation, custom), pulsing during the exit / entry delay, flashing when the alarm goes off
 - One button per supported arm mode, and Disarm (Cancel during the exit delay)
 - Exit and entry delay countdown with a progress bar (Alarmo's `delay`, or the `expiration` attribute)
@@ -109,7 +109,7 @@ Your cards keep their YAML.
 
 ## Alarm panel
 
-The **Alarm** panel (sidebar, administrators only) sets up Alarmo in the style of the cards. Its header is the card's illustrated radar across the page, with the alarm's state and one round button per arm mode and Disarm (the code is asked first when the alarm needs one). Underneath, the tabs of Alarmo's own panel:
+The **Alarm** panel (sidebar, administrators only) sets up Alarmo in the style of the cards. Its header is the card's illustrated garden across the page, with the alarm's state and one round button per arm mode and Disarm (the code is asked first when the alarm needs one). Underneath, the tabs of Alarmo's own panel:
 
 | Tab | What you set |
 |---|---|
@@ -215,7 +215,7 @@ zoom: true
 | `buttons` | both | — | Buttons section: `switch`, `light`, `fan`, `input_boolean` and `siren` entities show their state and a tap on their icon toggles them; `button`, `input_button`, `script` and `scene` entities run. A tap on the name opens the entity. Entity ids, or `{ entity, name }` |
 | `cameras` | both | — | Camera entities whose snapshots show in a Cameras section, refreshed with Home Assistant's camera pictures; a tap opens the camera. Entity ids, or `{ entity, name }` |
 | `cameras_on_alarm` | both | `true` | Show the cameras only while the alarm is triggered or its entry delay runs (`pending`); `false`: always |
-| `illustration` | both | `true` | Illustrated header (90 px): the surveillance radar and the big state shield, the round state icon, the title and the state. `false` keeps the classic header |
+| `illustration` | both | `true` | Illustrated header (90 px): the garden, the camera and the big state shield, the round state icon, the title and the state. `false` keeps the classic header |
 | `illustration_theme` | both | `auto` | Day or night picture of the illustrated header: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `show_logo` | both | `true` (full) / `true` illustrated, `false` classic (mini) | Show the round header icon: the state icon in the state colour on the illustrated header, the brand logo on the classic one. Off by default on the classic compact mini card, which then shows the state shield as its icon |
 | `show_controls` | both | `true` | Arm / disarm buttons |
@@ -231,13 +231,13 @@ zoom: true
 
 ## Screenshots
 
-The header's radar and shield follow the panel's state: once armed the sweep turns, each sensor pings as it passes and the camera pans; amber and faster while arming (and during the entry delay); red, with a fast sweep and the window sensor pulsing, while the alarm is triggered. It settles to a still, grey radar once disarmed, and honours `prefers-reduced-motion`.
+The header's shield and camera follow the panel's state: once armed the padlock closes, the waves go out and the camera turns; amber and faster while arming (and during the entry delay); red, with the shield flashing, while the alarm is triggered. It settles to a still, green shield with its padlock open once disarmed, and honours `prefers-reduced-motion`.
 
 | | Light | Dark |
 |---|---|---|
 | Triggered (flashing) | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/triggered.gif" alt="shield flashing while triggered" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/triggered-dark.gif" alt="shield flashing while triggered dark" width="400"> |
 | Arming (pulsing) | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/arming.gif" alt="shield pulsing while arming" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/arming-dark.gif" alt="shield pulsing while arming dark" width="400"> |
-| Armed (sweep) | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/armed.gif" alt="radar sweeping while armed" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/armed-dark.gif" alt="radar sweeping while armed dark" width="400"> |
+| Armed (waves, camera turning) | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/armed.gif" alt="waves and camera turning while armed" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-alarm-card/main/screenshots/armed-dark.gif" alt="waves and camera turning while armed dark" width="400"> |
 
 | Light | Dark |
 |---|---|

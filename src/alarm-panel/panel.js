@@ -1173,7 +1173,7 @@ export class AlarmCardPanel extends HTMLElement {
           .join("")
       : "";
     wrap.innerHTML = `<div class="banner ${cls}${dark ? " dark" : ""}">
-        <div class="al-ground" aria-hidden="true"></div>${kit.alarmRadar("panel")}
+        <div class="al-ground" aria-hidden="true"></div>${kit.alarmGarden("panel")}
         <div class="al-shield" aria-hidden="true">${kit.shield(st?.state, "panel")}</div>
         <div class="header htext"><ha-menu-button></ha-menu-button>
           <div class="ibadge">${picon(kit.STATE_ICON[cls] || kit.ICONS.shield)}</div>
@@ -2178,7 +2178,7 @@ export const PANEL_STYLE = `
   :host(.dark) { --tile: rgba(255,255,255,.05); }
   * { box-sizing: border-box; }
   .icon { width: 20px; height: 20px; fill: currentColor; flex: none; }
-  /* The card's banner across the page: the whole radar at the right, the text and the mode buttons at its left. */
+  /* The card's banner across the page: the whole picture at the right, the text and the mode buttons at its left. */
   .banner { container-type: inline-size; --al-scene-w: 260px; }
   .banner .htext { left: 8px; right: calc(var(--al-scene-w) + 238px); gap: 10px; }
   .banner .name { font-size: 20px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -2197,7 +2197,7 @@ export const PANEL_STYLE = `
   .modes-row .mbtn { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--secondary-text-color);
                      -webkit-backdrop-filter: none; backdrop-filter: none; }
   .modes-row .mbtn.on { color: var(--c); box-shadow: inset 0 0 0 1.5px var(--c); }
-  @container al-panel (max-width: 780px) { .banner { --al-scene-w: 84px; } .banner .al-scene, .banner .al-grid { display: none; } }
+  @container al-panel (max-width: 780px) { .banner { --al-scene-w: 84px; } .banner .al-scene, .banner .al-land { display: none; } }
   @container al-panel (max-width: 600px) { .hbtns { display: none; } .banner .htext { right: 84px; } .modes-row { display: flex; } }
   .plainbar { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; border-bottom: 1px solid var(--divider-color); }
   .plainbar .name { font-size: 20px; }

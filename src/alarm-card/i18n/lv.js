@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Rādīt kameras tikai trauksmes laikā",
   cameras_on_alarm_helper: "Izslēgts: vienmēr redzamas",
   illustration: "Ilustrēta galvene",
-  illustration_helper: "Radars, sensori, kamera un vairogs atbilst signalizācijas stāvoklim; izslēgts: klasiskā galvene",
+  illustration_helper: "Kamera un vairogs atbilst signalizācijas stāvoklim; izslēgts: klasiskā galvene",
   illustration_theme: "Ilustrācijas tēma",
   theme_auto: "Automātiski (atbilstoši tēmai)",
   theme_day: "Diena",

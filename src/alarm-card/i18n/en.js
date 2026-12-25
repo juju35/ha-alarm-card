@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Show the cameras only while the alarm is triggered",
   cameras_on_alarm_helper: "Off: always shown",
   illustration: "Illustrated header",
-  illustration_helper: "Radar, sensors, camera and shield that follow the alarm state; off: the classic header",
+  illustration_helper: "Camera and shield that follow the alarm state; off: the classic header",
   illustration_theme: "Illustration theme",
   theme_auto: "Automatic (follows the theme)",
   theme_day: "Day",

@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Mostra le telecamere solo con l'allarme scattato",
   cameras_on_alarm_helper: "Disattivato: sempre visibili",
   illustration: "Intestazione illustrata",
-  illustration_helper: "Radar, sensori, telecamera e scudo che seguono lo stato dell'allarme; disattivato: l'intestazione classica",
+  illustration_helper: "Telecamera e scudo che seguono lo stato dell'allarme; disattivato: l'intestazione classica",
   illustration_theme: "Tema dell'illustrazione",
   theme_auto: "Automatico (segue il tema)",
   theme_day: "Giorno",

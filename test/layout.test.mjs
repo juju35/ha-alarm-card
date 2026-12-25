@@ -605,7 +605,7 @@ test("mini card at 6 columns (240 px) with 3 open sensors: the arm confirmation 
   }
 });
 
-test("illustrated header: 90 px banner, a 10 px ground strip edge to edge, the shield whole", async (t) => {
+test("illustrated header: 90 px banner, 10 px of grass edge to edge, the shield whole", async (t) => {
   if (skip) return t.skip(skip);
   const page = await openPage();
   try {
@@ -660,9 +660,9 @@ test("illustrated header: 90 px banner, a 10 px ground strip edge to edge, the s
   }
 });
 
-// The banner's picture: the camera and the sensors are never cut by the picture's left edge (left out instead), from
+// The banner's picture: the camera and the tree are never cut by the picture's left edge (left out instead), from
 // 190 to 500 px, on the full card and the mini card (compact and zoomed), in every state, day and night.
-test("illustrated header from 190 to 500 px: the camera and the sensors are whole or left out", async (t) => {
+test("illustrated header from 190 to 500 px: the camera and the tree are whole or left out", async (t) => {
   if (skip) return t.skip(skip);
   const panelIn = (state, extra = {}) => ({ [PANEL]: { ...states[PANEL], state, attributes: { ...states[PANEL].attributes, ...extra } } });
   const STATES = {
@@ -703,7 +703,7 @@ test("illustrated header from 190 to 500 px: the camera and the sensors are whol
                 const scene = sr.querySelector(".banner .al-scene");
                 const what = `${type}${zoom ? " zoomed" : ""} ${name} ${dark ? "night" : "day"} ${width}px`;
                 const problems = [];
-                for (const part of sr.querySelectorAll(".banner :is(.al-cam-body, .al-cam-hood, .al-node-disc)")) {
+                for (const part of sr.querySelectorAll(".banner :is(.al-cam-body, .al-cam-hood, .al-tree)")) {
                   if (!shown(scene) || !shown(part)) continue;
                   if (rect(part).left < rect(scene).left - 0.5) problems.push(`${part.getAttribute("class")} cut by the picture's edge`);
                 }

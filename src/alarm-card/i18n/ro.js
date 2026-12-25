@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Afișează camerele doar când alarma e declanșată",
   cameras_on_alarm_helper: "Dezactivat: mereu afișate",
   illustration: "Antet ilustrat",
-  illustration_helper: "Radar, senzori, cameră și scut care urmează starea alarmei; dezactivat: antetul clasic",
+  illustration_helper: "Cameră și scut care urmează starea alarmei; dezactivat: antetul clasic",
   illustration_theme: "Tema ilustrației",
   theme_auto: "Automat (urmează tema)",
   theme_day: "Zi",

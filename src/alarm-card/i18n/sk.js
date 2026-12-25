@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Zobraziť kamery len počas poplachu",
   cameras_on_alarm_helper: "Vypnuté: vždy zobrazené",
   illustration: "Ilustrovaná hlavička",
-  illustration_helper: "Radar, senzory, kamera a štít podľa stavu alarmu; vypnuté: klasická hlavička",
+  illustration_helper: "Kamera a štít podľa stavu alarmu; vypnuté: klasická hlavička",
   illustration_theme: "Téma ilustrácie",
   theme_auto: "Automaticky (podľa témy)",
   theme_day: "Deň",

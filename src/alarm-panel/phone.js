@@ -46,10 +46,9 @@ export const ALARM_PHONE_CSS = `
   @container al-panel (max-width: 600px) { .bannerwrap .banner .htext { right: calc(84px + var(--ph-r,0px)); } }
   :host([ph-tall]) .bannerwrap .banner { height: calc(118px + var(--ph-t,0px)); }
   :host([ph-tall]) .bannerwrap .banner .htext { bottom: 48px; right: calc(12px + var(--ph-r,0px)); }
-  :host([ph-tall]) .bannerwrap .banner :is(.al-scene, .al-grid) { display: block; }
+  :host([ph-tall]) .bannerwrap .banner :is(.al-scene, .al-land) { display: block; }
   :host([ph-tall]) .bannerwrap .banner .al-scene { right: var(--ph-r,0px); width: 182px; height: 56px; }
   :host([ph-tall]) .bannerwrap .banner .al-scene svg { width: 182px; height: 56px; }
-  :host([ph-tall]) .bannerwrap .banner :is(.al-node-window, .al-link-window, .al-node-motion, .al-link-motion, .al-node-door, .al-link-door, .al-node-siren, .al-link-siren) { display: inline; }
-  :host([ph-tall]) .bannerwrap .banner :is(.al-cam, .al-rec) { display: none; }
+  :host([ph-tall]) .bannerwrap .banner :is(.al-tree, .al-cam) { display: inline; }
   :host([ph-tall]) .bannerwrap .al-shield { top: auto; bottom: 13px; right: calc(3px + var(--ph-r,0px)); width: 50px; height: 50px; }
 `;

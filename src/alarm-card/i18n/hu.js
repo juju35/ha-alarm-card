@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Kamerák megjelenítése csak riasztáskor",
   cameras_on_alarm_helper: "Ki: mindig láthatók",
   illustration: "Illusztrált fejléc",
-  illustration_helper: "A riasztó állapotát követő radar, érzékelők, kamera és pajzs; ki: a klasszikus fejléc",
+  illustration_helper: "A riasztó állapotát követő kamera és pajzs; ki: a klasszikus fejléc",
   illustration_theme: "Az illusztráció témája",
   theme_auto: "Automatikus (a témát követi)",
   theme_day: "Nappal",

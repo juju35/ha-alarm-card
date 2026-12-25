@@ -66,7 +66,7 @@ export default {
   cameras_on_alarm: "Kameras nur bei ausgelöstem Alarm anzeigen",
   cameras_on_alarm_helper: "Aus: immer angezeigt",
   illustration: "Illustrierte Kopfzeile",
-  illustration_helper: "Radar, Sensoren, Kamera und Schild folgen dem Alarmstatus; aus: die klassische Kopfzeile",
+  illustration_helper: "Kamera und Schild folgen dem Alarmstatus; aus: die klassische Kopfzeile",
   illustration_theme: "Thema der Illustration",
   theme_auto: "Automatisch (folgt dem Design)",
   theme_day: "Tag",

@@ -66,7 +66,7 @@ export default {
   cameras_on_alarm: "Afficher les caméras seulement pendant un déclenchement",
   cameras_on_alarm_helper: "Désactivé : toujours affichées",
   illustration: "En-tête illustré",
-  illustration_helper: "Radar, capteurs, caméra et bouclier qui suivent l'état de l'alarme ; désactivé : l'en-tête classique",
+  illustration_helper: "Caméra et bouclier qui suivent l'état de l'alarme ; désactivé : l'en-tête classique",
   illustration_theme: "Thème de l'illustration",
   theme_auto: "Automatique (suit le thème)",
   theme_day: "Jour",

@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Mostrar as câmaras só com o alarme disparado",
   cameras_on_alarm_helper: "Desligado: sempre visíveis",
   illustration: "Cabeçalho ilustrado",
-  illustration_helper: "Radar, sensores, câmara e escudo que acompanham o estado do alarme; desligado: o cabeçalho clássico",
+  illustration_helper: "Câmara e escudo que acompanham o estado do alarme; desligado: o cabeçalho clássico",
   illustration_theme: "Tema da ilustração",
   theme_auto: "Automático (segue o tema)",
   theme_day: "Dia",

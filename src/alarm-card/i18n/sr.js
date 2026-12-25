@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Прикажи камере само током узбуне",
   cameras_on_alarm_helper: "Искључено: увек приказане",
   illustration: "Илустровано заглавље",
-  illustration_helper: "Радар, сензори, камера и штит прате стање аларма; искључено: класично заглавље",
+  illustration_helper: "Камера и штит прате стање аларма; искључено: класично заглавље",
   illustration_theme: "Тема илустрације",
   theme_auto: "Аутоматски (прати тему)",
   theme_day: "Дан",

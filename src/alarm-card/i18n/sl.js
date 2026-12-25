@@ -68,7 +68,7 @@ export default {
   cameras_on_alarm: "Prikaži kamere samo med alarmom",
   cameras_on_alarm_helper: "Izklopljeno: vedno prikazane",
   illustration: "Ilustrirana glava",
-  illustration_helper: "Radar, senzorji, kamera in ščit sledijo stanju alarma; izklopljeno: klasična glava",
+  illustration_helper: "Kamera in ščit sledijo stanju alarma; izklopljeno: klasična glava",
   illustration_theme: "Tema ilustracije",
   theme_auto: "Samodejno (sledi temi)",
   theme_day: "Dan",
