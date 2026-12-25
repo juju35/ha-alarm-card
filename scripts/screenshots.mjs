@@ -88,6 +88,7 @@ async function openCard(browser, s) {
       el.setConfig({ type: `custom:${type}`, entity: PANEL, sensors, ...config });
       el.hass = {
         states, entities, language: "en", locale: { language: "en" }, callService: () => {},
+        panels: { "alarm-panel": {} },
         // The illustrated header's night picture follows the dark theme (no sun.sun in the mock).
         themes: { darkMode: dark },
         // The activity's logbook, and Alarmo's failed-to-arm event delivered right after the card subscribes.

@@ -32,13 +32,17 @@ export const MINI_STYLE = `
   .strut > i { width: 36px; }
   @container (max-width: 300px) {
     .actions { display: contents; }
-    .zoom { order: 1; }
+    :is(.zoom, .open-panel) { order: 1; }
     .controls { order: 2; flex: 1 1 100%; gap: 4px; }
   }
   .pad-wrap { padding: 8px 12px 12px; }
   /* Illustrated header: the round arm / disarm buttons in a column under the detail button, 24 px frosted discs like
      it (columns of two, added to the left); the shield, the radar and the text make room. */
   ha-card .banner .zoom { top: 4px; }
+  /* The button to the panel: under the detail button (or on narrow cards, whose arm / disarm buttons go under the banner),
+     else at its left, the picture as beside two columns of arm / disarm buttons (see cols in _render). */
+  ha-card .banner.has-two .open-panel { top: 31px; }
+  @container al-card (min-width: 301px) { ha-card .banner.has-two.has-modes .open-panel { top: 4px; right: 33px; } }
   ha-card .banner .mini-modes { position: absolute; z-index: 3; top: 31px; right: 5px; height: 51px; width: auto; display: flex; flex-direction: column;
                         flex-wrap: wrap-reverse; align-content: flex-start; justify-content: flex-start; gap: 3px 4px; }
   ha-card .banner .mini-modes .btn.round { width: 24px; height: 24px; flex: none; background: rgba(255,255,255,.55);
@@ -150,7 +154,7 @@ export class AlarmMiniCard extends AlarmCard {
       // The round arm / disarm buttons stand in columns of two under the detail button, added to the left.
       const html = c.show_controls !== false ? this._modeButtons(st, true) : "";
       const count = (html.match(/<button /g) || []).length;
-      const side = count ? { html, cols: Math.min(3, Math.ceil(count / 2)) } : null;
+      const side = count ? { html, cols: Math.min(3, Math.max(this._openPanel() && this._zoomButton() ? 2 : 1, Math.ceil(count / 2))) } : null;
       return `<style>${BASE_STYLE}${MINI_STYLE}${SCENE_STYLE}</style>${STRUT}
       <ha-card>
         ${this._banner(st, this._miniDetail(st).replace(/^ · /, ""), c.show_logo !== false, side)}
@@ -177,8 +181,8 @@ export class AlarmMiniCard extends AlarmCard {
   // The round arm / disarm buttons and the detail button, kept together when they wrap under the title.
   _miniActions(st) {
     const controls = this._config.show_controls !== false ? `<div class="controls">${this._modeButtons(st, true)}</div>` : "";
-    const zoom = this._zoomButton();
-    return controls || zoom ? `<div class="actions">${controls}${zoom}</div>` : "";
+    const buttons = `${this._openPanel()}${this._zoomButton()}`;
+    return controls || buttons ? `<div class="actions">${controls}${buttons}</div>` : "";
   }
 
   // What follows the state: " · 30 s" during a delay, " · Kitchen window" for the open sensor while the

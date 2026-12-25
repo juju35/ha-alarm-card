@@ -517,12 +517,14 @@ export const SCENE_STYLE = `
   .banner .name { color: inherit; }
   .banner .sub { color: #3d5670; font-size: 13px; line-height: 16px; }
   .banner.dark .sub { color: rgba(255,255,255,.8); }
-  /* The mini card's expand / collapse button: a 24 px glass disc in the banner's top-right corner. */
-  .banner .zoom { position: absolute; z-index: 3; top: 5px; right: 5px; margin: 0; width: 24px; height: 24px; color: #33506b;
+  /* The button to the panel and the mini card's expand / collapse button: 24 px glass discs in the banner's top-right corner. */
+  .banner :is(.zoom, .open-panel) { position: absolute; z-index: 3; top: 5px; right: 5px; margin: 0; width: 24px; height: 24px; color: #33506b;
                   background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); backdrop-filter: blur(4px); }
-  .banner.dark .zoom { color: #fff; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
-  .banner .zoom:hover { background: rgba(255,255,255,.75); }
-  .banner.dark .zoom:hover { background: rgba(255,255,255,.22); }
+  .banner.dark :is(.zoom, .open-panel) { color: #fff; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .banner :is(.zoom, .open-panel):hover { background: rgba(255,255,255,.75); }
+  .banner.dark :is(.zoom, .open-panel):hover { background: rgba(255,255,255,.22); }
+  /* Both buttons: the one to the panel under the detail button, or at its left when the arm / disarm buttons are there. */
+  .banner.has-two .open-panel { top: 33px; }
   /* Narrower card: the radar gives its room to the text, the shield stays; narrower still, the plain background alone. */
   @container (max-width: 300px) {
     .al-scene { display: none; }

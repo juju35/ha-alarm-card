@@ -1,5 +1,6 @@
 // STRINGS — "ro"; a missing key falls back to English.
 export default {
+  open_panel: "Deschide panoul",
   title: "Alarmă",
   disarm: "Dezarmează",
   arm_home: "Acasă",

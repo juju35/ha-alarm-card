@@ -1245,3 +1245,15 @@ test("editor: offers locks, lock display names and confirm_unlock", () => {
     assert.equal(ed.events.at(-1).detail.config.confirm_unlock, true);
   }
 });
+
+test("the header's button opens the panel, only with the panel (administrators)", () => {
+  const link = /<a class="open-panel" href="\/alarm-panel\/general" title="Open the panel" aria-label="Open the panel">/;
+  const admin = { ...makeHass(), panels: { "alarm-panel": {} } };
+  for (const Cls of [al.AlarmCard, al.AlarmMiniCard])
+    for (const illustration of [true, false]) {
+      assert.match(newCard(admin, { illustration }, Cls).shadowRoot.innerHTML, link);
+      assert.doesNotMatch(newCard(makeHass(), { illustration }, Cls).shadowRoot.innerHTML, /<a class="open-panel"/);
+    }
+  // Both corner buttons: the picture makes room as for two columns of arm / disarm buttons.
+  assert.match(newCard(admin, {}, al.AlarmMiniCard).shadowRoot.innerHTML, /class="banner [^"]*has-zoom has-two has-modes cols-2"/);
+});
