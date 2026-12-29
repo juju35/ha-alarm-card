@@ -68,6 +68,8 @@ complete only when **every** file below carries the new version, updated togethe
 - Translations: one file per language in `i18n/<lang>.js` (`export default { … };`), gathered by the table file next
   to them and rebuilt into a single object literal at build for `scripts/i18n-split.mjs`.
 - `src/alarm-badge.js` (small) stays a single file. Tests evaluate the assembled sources (`test/source.mjs`).
+- The release adds a `.gz` next to each JavaScript file: Home Assistant serves it in the file's place. Replacing a file of an
+  installed release by hand means removing its `.gz` too.
 
 ## README layout
 - Header order: H1, then the badge row, then the repo's **own logo** centered under the badges —

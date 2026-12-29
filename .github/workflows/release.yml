@@ -90,6 +90,8 @@ jobs:
         if: steps.version.outputs.exists == 'false'
         run: |
           apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends zip unzip
+          # Home Assistant does not compress the files it serves, but gives the .gz next to one to the browsers that take it
+          find custom_components/alarm_card -name '*.js' -exec gzip -9 -n -k {} +
           (cd custom_components/alarm_card && zip -r ../../alarm_card.zip . -x "__pycache__/*")
           unzip -Z1 alarm_card.zip | grep -x "frontend/alarm-panel.js" > /dev/null
 
