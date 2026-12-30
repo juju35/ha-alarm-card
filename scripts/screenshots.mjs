@@ -14,8 +14,10 @@ const { shots, gifs } = await import("./screenshot-shots.mjs");
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const FRONTEND = `${root}custom_components/alarm_card/frontend`;
-const cardJs = readFileSync(`${FRONTEND}/alarm-card.js`, "utf8");
-const panelJs = readFileSync(`${FRONTEND}/alarm-panel.js`, "utf8");
+// Injected as classic scripts, which cannot read their own address
+const built = (file) => readFileSync(`${FRONTEND}/${file}`, "utf8").replaceAll("import.meta.url", "undefined");
+const cardJs = built("alarm-card.js");
+const panelJs = built("alarm-panel.js");
 const work = mkdtempSync(join(tmpdir(), "al-shots-"));
 
 // The decoded pixels of an image or animation, frame by frame (size, timing and an MD5 of each RGBA frame):
