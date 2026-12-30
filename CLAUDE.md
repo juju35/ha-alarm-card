@@ -68,6 +68,8 @@ complete only when **every** file below carries the new version, updated togethe
 - Translations: one file per language in `i18n/<lang>.js` (`export default { … };`), gathered by the table file next
   to them and rebuilt into a single object literal at build for `scripts/i18n-split.mjs`.
 - `src/alarm-badge.js` (small) stays a single file. Tests evaluate the assembled sources (`test/source.mjs`).
+- `keep-drawn.js` draws the panel in place (`alarmPanelDraw`): never set `innerHTML` nor remove by hand a part it draws, or the next
+  drawing starts from markup that is no longer there; `data-typed` marks a field whose text the panel does not know.
 - The release adds a `.gz` next to each JavaScript file: Home Assistant serves it in the file's place. Replacing a file of an
   installed release by hand means removing its `.gz` too.
 

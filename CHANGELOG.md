@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.7.2 - 2026-12-30
+
+### Fixes
+- **Alarm panel**: when a sensor or Alarmo changes, only what changed is drawn again: a button keeps its focus, and the animations go on
+- **Alarm panel**: a sensor that changed while a field was being typed in is shown at once, instead of staying out of date
+- **Alarm panel**: the panel title, the arming code and the search being typed are no longer lost when Alarmo's settings change
 
 ### Performance
 - The panel opens faster the first time after an update, away from home above all: Home Assistant now sends the files of the integration compressed, 100 KB instead of 350 KB
