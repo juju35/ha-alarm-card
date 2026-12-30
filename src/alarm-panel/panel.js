@@ -88,7 +88,8 @@ export class AlarmCardPanel extends HTMLElement {
     if (sig !== this._sig) {
       this._sig = sig;
       this._renderBanner();
-      if (!this._busyEditing()) this._renderPage();
+      this._renderTabs();
+      this._renderPage();
     }
   }
 
@@ -267,12 +268,6 @@ export class AlarmCardPanel extends HTMLElement {
     return ids.map((id) => `${id}=${st[id]?.state}`).join("|") + (this._hass?.themes?.darkMode ? "D" : "L");
   }
 
-  // A field being typed in: the page is not redrawn under it (drafts keep what was typed anyway).
-  _busyEditing() {
-    const a = this.shadowRoot?.activeElement;
-    return !!a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
-  }
-
   _blocking() {
     const st = this._hass?.states || {};
     return Object.values(this._d?.sensors || {}).filter(
@@ -347,7 +342,7 @@ export class AlarmCardPanel extends HTMLElement {
     clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => {
       this._toast = "";
-      this.shadowRoot?.querySelector(".toast")?.remove();
+      this._renderOverlay();
     }, 3000);
   }
 
@@ -370,14 +365,18 @@ export class AlarmCardPanel extends HTMLElement {
     if (el.matches("select[data-gadd]")) {
       const tile = el.closest("[data-id]")?.dataset.id;
       // A change made by the arrow keys or typing on the closed select (Windows, Linux) only browses: Enter adds.
-      if (e.type === "change" && el.value && tile && !el._browsing) this._grpAdd(tile, el.value);
+      if (e.type === "change" && el.value && tile && !el._browsing) {
+        const gid = el.value;
+        el.value = "";
+        this._grpAdd(tile, gid);
+      }
       return;
     }
     if (el.dataset.q !== undefined) {
       this._query = el.value;
       if (e.type === "input") {
         clearTimeout(this._qTimer);
-        this._qTimer = setTimeout(() => this._renderPage(true), 150);
+        this._qTimer = setTimeout(() => this._renderPage(), 150);
       }
       return;
     }
@@ -385,7 +384,7 @@ export class AlarmCardPanel extends HTMLElement {
     const tile = el.closest("[data-id]")?.dataset.id;
     if (!f || !tile) return;
     (this._draft[tile] ||= {})[f] = el.type === "number" ? (el.value === "" ? "" : Number(el.value)) : el.value;
-    if (el.tagName === "SELECT" && el.dataset.live !== undefined) this._renderPage(true);
+    if (el.tagName === "SELECT" && el.dataset.live !== undefined) this._renderPage();
   }
 
   _onKey(e) {
@@ -395,7 +394,9 @@ export class AlarmCardPanel extends HTMLElement {
         const tile = el.closest("[data-id]")?.dataset.id;
         if (el.value && tile) {
           e.preventDefault();
-          this._grpAdd(tile, el.value);
+          const gid = el.value;
+          el.value = "";
+          this._grpAdd(tile, gid);
         }
         return;
       }
@@ -453,17 +454,17 @@ export class AlarmCardPanel extends HTMLElement {
       const cur = new Set(d[f] ?? this._current(id, f) ?? []);
       cur.has(v) ? cur.delete(v) : cur.add(v);
       d[f] = [...cur];
-      return this._renderPage(true);
+      return this._renderPage();
     }
     if (a === "dtg") {
       const d = (this._draft[id] ||= {});
       const f = el.dataset.f;
       d[f] = !(d[f] ?? this._current(id, f));
-      return this._renderPage(true);
+      return this._renderPage();
     }
     if (a === "pick") {
       this._picked.has(v) ? this._picked.delete(v) : this._picked.add(v);
-      return this._renderPage(true);
+      return this._renderPage();
     }
     const handler = this[`_act_${a.replace(/-/g, "_")}`];
     if (handler) handler.call(this, id, v, el);
@@ -788,7 +789,7 @@ export class AlarmCardPanel extends HTMLElement {
       d.gAdd = (d.gAdd || []).filter((g) => g !== gid);
       if (s.groups.includes(gid)) d.gRm = [...new Set([...(d.gRm || []), gid])];
     } else d.group = null;
-    this._renderPage(true);
+    this._renderPage();
   }
 
   _grpAdd(id, gid) {
@@ -806,7 +807,7 @@ export class AlarmCardPanel extends HTMLElement {
       d.gRm = (d.gRm || []).filter((g) => g !== gid);
       if (!s.groups.includes(gid)) d.gAdd = [...new Set([...(d.gAdd || []), gid])];
     } else d.group = gid;
-    this._renderPage(true);
+    this._renderPage();
   }
 
   // A group needs 2 sensors or more: Alarmo deletes one left with fewer.
@@ -1075,15 +1076,21 @@ export class AlarmCardPanel extends HTMLElement {
     this._phone?.();
     this.classList.toggle("dark", !!this._hass?.themes?.darkMode);
     const folded = Boolean(this.hasAttribute?.("pf-folded"));
-    root.innerHTML = `<style>${kit ? kit.BASE_STYLE + kit.SCENE_STYLE : ""}${PANEL_STYLE}${ALARM_PHONE_CSS}</style>
+    // The frame is written once, and again when the card's styles come in; its parts are then drawn in place
+    const frame = `<style>${kit ? kit.BASE_STYLE + kit.SCENE_STYLE : ""}${PANEL_STYLE}${ALARM_PHONE_CSS}</style>
       <div class="bannerwrap"></div>
       <div class="tabbar"><ha-menu-button class="tmenu"></ha-menu-button><div class="tabs" role="tablist"></div></div>
       <div class="page"></div><div class="overlay"></div>`;
+    const anew = this._frame !== frame;
+    if (anew) {
+      this._frame = frame;
+      root.innerHTML = frame;
+    }
     this._renderBanner();
     this._renderTabs();
     this._renderPage();
     this._syncMenu();
-    this._attachFold(folded);
+    if (anew || !this._fold) this._attachFold(folded);
   }
 
   /** The top bar folds on scroll into one bar with the tabs as icon pills (see alarmPanelFold). */
@@ -1150,7 +1157,7 @@ export class AlarmCardPanel extends HTMLElement {
     const kit = window.AlarmCardKit;
     if (!wrap || !this._hass) return;
     if (!kit) {
-      wrap.innerHTML = `<div class="plainbar"><ha-menu-button></ha-menu-button><div class="name">${pesc(this._opts().panel_title || this._t("title"))}</div></div>`;
+      alarmPanelDraw(wrap, `<div class="plainbar"><ha-menu-button></ha-menu-button><div class="name">${pesc(this._opts().panel_title || this._t("title"))}</div></div>`);
       return this._syncMenu();
     }
     const id = this._entityId();
@@ -1172,7 +1179,7 @@ export class AlarmCardPanel extends HTMLElement {
           })
           .join("")
       : "";
-    wrap.innerHTML = `<div class="banner ${cls}${dark ? " dark" : ""}">
+    const html = `<div class="banner ${cls}${dark ? " dark" : ""}">
         <div class="al-ground" aria-hidden="true"></div>${kit.alarmGarden("panel")}
         <div class="al-shield" aria-hidden="true">${kit.shield(st?.state, "panel")}</div>
         <div class="header htext"><ha-menu-button></ha-menu-button>
@@ -1184,6 +1191,7 @@ export class AlarmCardPanel extends HTMLElement {
         <div class="hbtns">${btns}</div>
       </div>
       ${btns ? `<div class="modes-row">${btns}</div>` : ""}`;
+    alarmPanelDraw(wrap, html);
     this._syncMenu();
   }
 
@@ -1191,7 +1199,7 @@ export class AlarmCardPanel extends HTMLElement {
     const el = this.shadowRoot?.querySelector(".tabs");
     if (!el) return;
     const n = this._blocking().length;
-    el.innerHTML = this._shownTabs()
+    const html = this._shownTabs()
       .map(
         (t) =>
           `<button class="tab${t === this._tab ? " on" : ""}" role="tab" aria-selected="${t === this._tab}" data-a="tab" data-v="${t}">${pesc(this._t(`t_${t}`))}${
@@ -1199,23 +1207,34 @@ export class AlarmCardPanel extends HTMLElement {
           }</button>`,
       )
       .join("");
+    alarmPanelDraw(el, html);
   }
 
-  // keepFocus: redrawn while a field has the focus (a chip or a select): the focus goes back to the same field.
-  _renderPage(keepFocus = false) {
+  // Drawn in place: what shows the same stays, with its focus. A field drawn anew gets the focus back.
+  _renderPage() {
     const page = this.shadowRoot?.querySelector(".page");
     if (!page || !this._hass) return;
-    const focus = keepFocus ? this._focusKey() : null;
+    const active = this.shadowRoot.activeElement;
+    const focus = active && page.contains(active) ? this._focusKey() : null;
     let html;
     if (!this._set) html = `<div class="empty">${pesc(this._t("loading"))}</div>`;
     else if (this._tab === "settings") html = this._pageSettings();
     else if (this._set.alarmo === false) html = this._noAlarmo();
     else if (!this._d) html = `<div class="empty">${pesc(this._t("loading"))}</div>`;
     else html = this[`_page_${this._tab}`]();
-    page.innerHTML = html;
-    const ov = this.shadowRoot.querySelector(".overlay");
-    if (ov) ov.innerHTML = this._popupHtml() + (this._toast ? `<div class="toast${this._toastBad ? " bad" : ""}" role="status">${pesc(this._toast)}</div>` : "");
-    if (focus) this._restoreFocus(focus);
+    const other = this._drawnTab !== this._tab;
+    this._drawnTab = this._tab;
+    alarmPanelDraw(page, html, other);
+    if (this._tipOf && !this._tipOf.isConnected) this.shadowRoot.querySelector(".tip")?.remove();
+    this._renderOverlay();
+    if (focus && !other && !active.isConnected) this._restoreFocus(focus);
+  }
+
+  _renderOverlay() {
+    const ov = this.shadowRoot?.querySelector(".overlay");
+    if (!ov) return;
+    const html = this._popupHtml() + (this._toast ? `<div class="toast${this._toastBad ? " bad" : ""}" role="status">${pesc(this._toast)}</div>` : "");
+    alarmPanelDraw(ov, html);
   }
 
   _focusKey() {
@@ -1223,7 +1242,7 @@ export class AlarmCardPanel extends HTMLElement {
     if (!a) return null;
     // A group added or taken out of a sensor's editor: the focus goes back to its "Add to group" select.
     const gadd = a.matches("select[data-gadd], .gx");
-    return { id: a.closest("[data-id]")?.dataset.id, f: a.dataset.f, q: a.dataset.q !== undefined, gadd, pos: gadd ? null : a.selectionStart };
+    return { id: a.closest("[data-id]")?.dataset.id, f: a.dataset.f, a: a.dataset.a, v: a.dataset.v, q: a.dataset.q !== undefined, gadd, pos: gadd ? null : a.selectionStart };
   }
 
   _restoreFocus(k) {
@@ -1232,11 +1251,13 @@ export class AlarmCardPanel extends HTMLElement {
       : k.gadd && k.id
         ? `[data-id="${CSS.escape(k.id)}"] select[data-gadd]`
         : k.f && k.id
-          ? `[data-id="${CSS.escape(k.id)}"] [data-f="${CSS.escape(k.f)}"]`
-          : null;
+          ? `[data-id="${CSS.escape(k.id)}"] [data-f="${CSS.escape(k.f)}"]${k.v ? `[data-v="${CSS.escape(k.v)}"]` : ""}`
+          : k.a && k.id
+            ? `[data-id="${CSS.escape(k.id)}"] [data-a="${CSS.escape(k.a)}"]${k.v ? `[data-v="${CSS.escape(k.v)}"]` : ""}`
+            : null;
     const el = sel && this.shadowRoot.querySelector(sel);
     if (!el) return;
-    el.focus();
+    el.focus({ preventScroll: true });
     try {
       if (k.pos != null) el.setSelectionRange(k.pos, k.pos);
     } catch (_err) {
@@ -1253,7 +1274,7 @@ export class AlarmCardPanel extends HTMLElement {
     if (!p) return "";
     const body =
       p.kind === "code"
-        ? `<h3>${pesc(this._t("code_title"))}</h3><p>${pesc(this._t("code_hint"))}</p><input class="txt" type="password" autocomplete="off" ${p.format === "number" ? 'inputmode="numeric"' : ""}>`
+        ? `<h3>${pesc(this._t("code_title"))}</h3><p>${pesc(this._t("code_hint"))}</p><input class="txt" type="password" autocomplete="off" data-typed ${p.format === "number" ? 'inputmode="numeric"' : ""}>`
         : p.kind === "newgroup"
           ? this._newGroupHtml(p)
           : `<h3>${pesc(this._t("confirm_delete", { name: p.name }))}</h3>${(p.notes || []).map((n) => `<p class="gwarn" role="status">${picon(PI.info)}<span>${pesc(n)}</span></p>`).join("")}`;
@@ -1587,7 +1608,7 @@ export class AlarmCardPanel extends HTMLElement {
       .filter((g) => !sel.includes(g.group_id))
       .map((g) => `<option value="${pesc(g.group_id)}">${pesc(g.name || g.group_id)}</option>`)
       .join("");
-    const add = `<label class="mchip gadd">${picon(change ? PI.swap : PI.plus)}${pesc(addLabel)}<select data-gadd aria-label="${pesc(addLabel)}"><option value="" selected disabled>${pesc(
+    const add = `<label class="mchip gadd">${picon(change ? PI.swap : PI.plus)}${pesc(addLabel)}<select data-gadd data-typed aria-label="${pesc(addLabel)}"><option value="" selected disabled>${pesc(
       addLabel,
     )}</option>${opts}<option value="__new">${pesc(this._t("pg_new"))}</option></select></label>`;
     const leave = this._gLeave(
@@ -2072,6 +2093,7 @@ export class AlarmCardPanel extends HTMLElement {
   _tlTip(e) {
     const el = e.target.closest?.("[data-tip]");
     this.shadowRoot.querySelector(".tip")?.remove();
+    this._tipOf = el;
     if (!el) return;
     let o;
     try {
@@ -2105,7 +2127,7 @@ export class AlarmCardPanel extends HTMLElement {
         this._row(
           this._t("panel_title"),
           "",
-          `<span class="hgroup"><input class="txt" style="width:160px" data-set-title maxlength="50" value="${pesc(o.panel_title || "")}" aria-label="${pesc(this._t("panel_title"))}">${this._btn(this._t("save"), "set", {
+          `<span class="hgroup"><input class="txt" style="width:160px" data-set-title data-typed maxlength="50" value="${pesc(o.panel_title || "")}" aria-label="${pesc(this._t("panel_title"))}">${this._btn(this._t("save"), "set", {
             v: "panel_title=",
           })}</span>`,
         ) +

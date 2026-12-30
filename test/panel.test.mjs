@@ -752,3 +752,83 @@ test("every panel text has a translation in every language", () => {
     }
   }
 });
+
+// Drawn in place (src/alarm-panel/keep-drawn.js): what shows the same stays, with its focus and what is typed in it.
+const toggle = (page, id, state) =>
+  page.evaluate(
+    ([id, state]) => {
+      const el = document.querySelector("alarm-card-panel");
+      el.hass = { ...el._hass, states: { ...el._hass.states, [id]: { ...el._hass.states[id], state } } };
+    },
+    [id, state],
+  );
+// Alarmo's settings changed elsewhere: its data read again, then drawn
+const alarmoChanged = (page) => page.evaluate(() => document.querySelector("alarm-card-panel")._load().then(() => document.querySelector("alarm-card-panel")._render()));
+const activeIs = (page, sel) => page.evaluate((sel) => document.querySelector("alarm-card-panel").shadowRoot.activeElement?.matches(sel) || false, sel);
+
+test("a sensor that changes while the search is used is shown at once, and the search keeps its text", async (t) => {
+  if (skip) return t.skip(skip);
+  const page = await mount({ tab: "sensors" });
+  await $(page, "[data-q]").click();
+  await page.keyboard.type("window");
+  await page.waitForTimeout(300);
+  const shown = () => $(page, ".page").innerHTML();
+  const before = await shown();
+  await toggle(page, "binary_sensor.kitchen_window", "off");
+  const after = await shown();
+  assert.notEqual(after, before);
+  assert.equal(await $(page, "[data-q]").inputValue(), "window");
+  assert.ok(await activeIs(page, "[data-q]"));
+  // The same page as a whole drawing
+  await page.evaluate(() => {
+    const el = document.querySelector("alarm-card-panel");
+    el.shadowRoot.querySelector(".page").drawnHtml = undefined;
+    el._renderPage();
+  });
+  assert.equal(await shown(), after);
+  assert.deepEqual(await $(page, ".tab .cnt").allTextContents(), []);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("the panel title and the arming code being typed stay when Alarmo changes", async (t) => {
+  if (skip) return t.skip(skip);
+  const page = await mount({ tab: "settings" });
+  await $(page, "[data-set-title]").fill("My home");
+  await alarmoChanged(page);
+  assert.equal(await $(page, "[data-set-title]").inputValue(), "My home");
+  await page.evaluate(() => {
+    const el = document.querySelector("alarm-card-panel");
+    el._popup = { kind: "code", mode: "armed_away", format: "number" };
+    el._render();
+  });
+  await $(page, ".popup input").fill("1234");
+  await alarmoChanged(page);
+  assert.equal(await $(page, ".popup input").inputValue(), "1234");
+  assert.ok(await activeIs(page, ".popup input"));
+  await page.close();
+});
+
+test("a button keeps its focus, and a message shown twice comes back", async (t) => {
+  if (skip) return t.skip(skip);
+  const page = await mount({ tab: "codes" });
+  await $(page, ".page button").first().focus();
+  await toggle(page, "binary_sensor.kitchen_window", "off");
+  await alarmoChanged(page);
+  assert.ok(await activeIs(page, ".page button"));
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate(() => {
+      const el = document.querySelector("alarm-card-panel");
+      el._flash("Saved");
+      el._render();
+    });
+    assert.equal(await $(page, ".toast").count(), 1);
+    await page.evaluate(() => {
+      const el = document.querySelector("alarm-card-panel");
+      el._toast = "";
+      el._renderOverlay();
+    });
+    assert.equal(await $(page, ".toast").count(), 0);
+  }
+  await page.close();
+});

@@ -6,4 +6,5 @@ import "./core.js";
 import "./fold-css.js";
 import "./fold.js";
 import "./phone.js";
+import "./keep-drawn.js";
 import "./panel.js";
