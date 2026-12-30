@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased
+## 2.7.3 - 2026-12-30
+
+### Fixes
+- **Cards**: shown after the Alarm panel was opened on a page that had already loaded more than 250 files, they are in your language instead of staying in English
 
 ### Performance
-- The JavaScript files of the release are minified: they are about a quarter smaller, so dashboards download and read them faster. Nothing else changes.
+- The JavaScript files of the release are minified: they are about a quarter smaller, so dashboards download and read them faster.
 
 ## 2.7.2 - 2026-12-30
 
