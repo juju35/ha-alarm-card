@@ -72,6 +72,7 @@ complete only when **every** file below carries the new version, updated togethe
   drawing starts from markup that is no longer there; `data-typed` marks a field whose text the panel does not know.
 - The release adds a `.gz` next to each JavaScript file: Home Assistant serves it in the file's place. Replacing a file of an
   installed release by hand means removing its `.gz` too.
+- `npm run build` ends with `scripts/minify.mjs` (esbuild): what is released and captured is minified, never the sources or what the unit tests read.
 
 ## README layout
 - Header order: H1, then the badge row, then the repo's **own logo** centered under the badges —
