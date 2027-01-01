@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Kamery (zobrazené počas poplachu alebo odpočítavania)",
   cameras_on_alarm: "Zobraziť kamery len počas poplachu",
   cameras_on_alarm_helper: "Vypnuté: vždy zobrazené",
+  animations: "Animácie",
   illustration: "Ilustrovaná hlavička",
   illustration_helper: "Kamera a štít podľa stavu alarmu; vypnuté: klasická hlavička",
   illustration_theme: "Téma ilustrácie",

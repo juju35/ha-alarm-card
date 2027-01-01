@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Cameras (shown while the alarm is triggered or counting down)",
   cameras_on_alarm: "Show the cameras only while the alarm is triggered",
   cameras_on_alarm_helper: "Off: always shown",
+  animations: "Animations",
   illustration: "Illustrated header",
   illustration_helper: "Camera and shield that follow the alarm state; off: the classic header",
   illustration_theme: "Illustration theme",

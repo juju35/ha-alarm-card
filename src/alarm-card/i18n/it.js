@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Telecamere (mostrate durante l'allarme o il conto alla rovescia)",
   cameras_on_alarm: "Mostra le telecamere solo con l'allarme scattato",
   cameras_on_alarm_helper: "Disattivato: sempre visibili",
+  animations: "Animazioni",
   illustration: "Intestazione illustrata",
   illustration_helper: "Telecamera e scudo che seguono lo stato dell'allarme; disattivato: l'intestazione classica",
   illustration_theme: "Tema dell'illustrazione",

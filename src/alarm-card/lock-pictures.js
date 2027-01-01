@@ -164,13 +164,17 @@ export const alLockAuto = (hass, id) => {
 
 const AL_LOCK_MODELS = new WeakMap();
 const AL_LOCK_URIS = new Map();
-export const alLockPicture = (hass, id, state) => {
+// `still`: the picture without its animations (`animations: false`), which a card's styles cannot stop inside an image.
+export const alLockPicture = (hass, id, state, still) => {
   const reg = hass.entities || {};
   let models = AL_LOCK_MODELS.get(reg);
   if (!models) AL_LOCK_MODELS.set(reg, (models = new Map()));
   if (!models.has(id)) models.set(id, alLockAuto(hass, id));
   const [family, finish] = models.get(id);
-  const key = `${family}|${finish}|${state}`;
-  if (!AL_LOCK_URIS.has(key)) AL_LOCK_URIS.set(key, `data:image/svg+xml,${encodeURIComponent(alLockSvg(state, family, finish))}`);
+  const key = `${family}|${finish}|${state}|${!!still}`;
+  if (!AL_LOCK_URIS.has(key)) {
+    const svg = alLockSvg(state, family, finish);
+    AL_LOCK_URIS.set(key, `data:image/svg+xml,${encodeURIComponent(still ? svg.replace(/<\/svg>\s*$/, "<style>* { animation: none !important; }</style></svg>") : svg)}`);
+  }
   return AL_LOCK_URIS.get(key);
 };

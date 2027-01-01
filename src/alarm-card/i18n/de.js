@@ -65,6 +65,7 @@ export default {
   ed_cameras: "Kameras (angezeigt bei Alarm oder Countdown)",
   cameras_on_alarm: "Kameras nur bei ausgelöstem Alarm anzeigen",
   cameras_on_alarm_helper: "Aus: immer angezeigt",
+  animations: "Animationen",
   illustration: "Illustrierte Kopfzeile",
   illustration_helper: "Kamera und Schild folgen dem Alarmstatus; aus: die klassische Kopfzeile",
   illustration_theme: "Thema der Illustration",

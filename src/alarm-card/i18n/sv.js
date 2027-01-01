@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Kameror (visas vid larm eller nedräkning)",
   cameras_on_alarm: "Visa kamerorna endast när larmet har gått",
   cameras_on_alarm_helper: "Av: visas alltid",
+  animations: "Animationer",
   illustration: "Illustrerad rubrik",
   illustration_helper: "Kamera och sköld som följer larmets läge; av: den klassiska rubriken",
   illustration_theme: "Illustrationens tema",

@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Камере (приказане током узбуне или одбројавања)",
   cameras_on_alarm: "Прикажи камере само током узбуне",
   cameras_on_alarm_helper: "Искључено: увек приказане",
+  animations: "Анимације",
   illustration: "Илустровано заглавље",
   illustration_helper: "Камера и штит прате стање аларма; искључено: класично заглавље",
   illustration_theme: "Тема илустрације",

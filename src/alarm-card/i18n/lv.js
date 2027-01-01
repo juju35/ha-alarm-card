@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Kameras (redzamas trauksmes vai atpakaļskaitīšanas laikā)",
   cameras_on_alarm: "Rādīt kameras tikai trauksmes laikā",
   cameras_on_alarm_helper: "Izslēgts: vienmēr redzamas",
+  animations: "Animācijas",
   illustration: "Ilustrēta galvene",
   illustration_helper: "Kamera un vairogs atbilst signalizācijas stāvoklim; izslēgts: klasiskā galvene",
   illustration_theme: "Ilustrācijas tēma",

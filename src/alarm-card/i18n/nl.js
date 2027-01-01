@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Camera's (getoond bij alarm of tijdens het aftellen)",
   cameras_on_alarm: "Camera's alleen tonen bij een alarm",
   cameras_on_alarm_helper: "Uit: altijd getoond",
+  animations: "Animaties",
   illustration: "Geïllustreerde koptekst",
   illustration_helper: "Camera en schild volgen de alarmstatus; uit: de klassieke koptekst",
   illustration_theme: "Thema van de illustratie",

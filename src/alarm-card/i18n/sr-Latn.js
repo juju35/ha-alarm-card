@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Kamere (prikazane tokom uzbune ili odbrojavanja)",
   cameras_on_alarm: "Prikaži kamere samo tokom uzbune",
   cameras_on_alarm_helper: "Isključeno: uvek prikazane",
+  animations: "Animacije",
   illustration: "Ilustrovano zaglavlje",
   illustration_helper: "Kamera i štit prate stanje alarma; isključeno: klasično zaglavlje",
   illustration_theme: "Tema ilustracije",

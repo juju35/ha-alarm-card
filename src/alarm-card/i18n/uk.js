@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Камери (видно під час тривоги чи зворотного відліку)",
   cameras_on_alarm: "Показувати камери лише під час тривоги",
   cameras_on_alarm_helper: "Вимк.: видно завжди",
+  animations: "Анімації",
   illustration: "Ілюстрований заголовок",
   illustration_helper: "Камера і щит відповідають стану сигналізації; вимкнено: класичний заголовок",
   illustration_theme: "Тема ілюстрації",
