@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Kamery (widoczne podczas alarmu lub odliczania)",
   cameras_on_alarm: "Pokaż kamery tylko podczas alarmu",
   cameras_on_alarm_helper: "Wyłączone: zawsze widoczne",
+  animations: "Animacje",
   illustration: "Ilustrowany nagłówek",
   illustration_helper: "Kamera i tarcza zgodne ze stanem alarmu; wyłączone: klasyczny nagłówek",
   illustration_theme: "Motyw ilustracji",

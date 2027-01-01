@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Camere (afișate în timpul alarmei sau al numărătorii inverse)",
   cameras_on_alarm: "Afișează camerele doar când alarma e declanșată",
   cameras_on_alarm_helper: "Dezactivat: mereu afișate",
+  animations: "Animații",
   illustration: "Antet ilustrat",
   illustration_helper: "Cameră și scut care urmează starea alarmei; dezactivat: antetul clasic",
   illustration_theme: "Tema ilustrației",

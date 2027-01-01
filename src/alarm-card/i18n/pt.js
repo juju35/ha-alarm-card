@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Câmaras (mostradas com o alarme disparado ou na contagem decrescente)",
   cameras_on_alarm: "Mostrar as câmaras só com o alarme disparado",
   cameras_on_alarm_helper: "Desligado: sempre visíveis",
+  animations: "Animações",
   illustration: "Cabeçalho ilustrado",
   illustration_helper: "Câmara e escudo que acompanham o estado do alarme; desligado: o cabeçalho clássico",
   illustration_theme: "Tema da ilustração",

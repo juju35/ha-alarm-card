@@ -233,7 +233,7 @@ export class AlarmCard extends AlarmBase {
       const cls = unavailable ? "idle" : state === "jammed" ? "alarm" : state === "locked" ? "off" : LOCK_UNSAFE.has(state) || state === "locking" ? "wait" : "idle";
       const name = item.name || s?.attributes?.friendly_name || item.entity;
       const value = unavailable ? this._stateText(s || { state: "unavailable" }) : this._stateText(s);
-      const pic = alLockPicture(this._hass, item.entity, unavailable ? "unavailable" : state);
+      const pic = alLockPicture(this._hass, item.entity, unavailable ? "unavailable" : state, this._config.animations === false);
       const controls = this._lockControls(item.entity, s);
       return `<div class="lock-row ${cls}${unavailable ? " na" : ""}" data-key="${esc(item.entity)}">
         <span class="lock-pic"><img src="${esc(pic)}" alt=""></span>

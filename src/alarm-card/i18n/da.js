@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Kameraer (vist ved alarm eller nedtælling)",
   cameras_on_alarm: "Vis kun kameraerne, når alarmen er udløst",
   cameras_on_alarm_helper: "Fra: altid vist",
+  animations: "Animationer",
   illustration: "Illustreret overskrift",
   illustration_helper: "Kamera og skjold følger alarmens tilstand; fra: den klassiske overskrift",
   illustration_theme: "Illustrationens tema",

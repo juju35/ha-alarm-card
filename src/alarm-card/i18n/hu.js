@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Kamerák (riasztáskor vagy visszaszámláláskor láthatók)",
   cameras_on_alarm: "Kamerák megjelenítése csak riasztáskor",
   cameras_on_alarm_helper: "Ki: mindig láthatók",
+  animations: "Animációk",
   illustration: "Illusztrált fejléc",
   illustration_helper: "A riasztó állapotát követő kamera és pajzs; ki: a klasszikus fejléc",
   illustration_theme: "Az illusztráció témája",

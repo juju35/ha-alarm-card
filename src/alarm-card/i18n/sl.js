@@ -67,6 +67,7 @@ export default {
   ed_cameras: "Kamere (prikazane med alarmom ali odštevanjem)",
   cameras_on_alarm: "Prikaži kamere samo med alarmom",
   cameras_on_alarm_helper: "Izklopljeno: vedno prikazane",
+  animations: "Animacije",
   illustration: "Ilustrirana glava",
   illustration_helper: "Kamera in ščit sledijo stanju alarma; izklopljeno: klasična glava",
   illustration_theme: "Tema ilustracije",
