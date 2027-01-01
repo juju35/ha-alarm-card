@@ -129,6 +129,8 @@ export default {
   add_sensors_hint: "Vienības, ko signalizācija vēl neizmanto.",
   add_n: "Pievienot ({n})",
   no_candidates: "Visi sensori jau ir signalizācijā.",
+  show_all_n: "Rādīt visus · {n}",
+  security_only: "Tikai drošības sensori",
   groups: "Sensoru grupas",
   groups_hint: "Nostrādā tikai tad, ja vairāki grupas sensori konstatē laika logā.",
   new_group: "Jauna grupa",

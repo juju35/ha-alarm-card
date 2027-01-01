@@ -129,6 +129,8 @@ export default {
   add_sensors_hint: "Encje jeszcze nieużywane przez alarm.",
   add_n: "Dodaj ({n})",
   no_candidates: "Wszystkie czujniki są już w alarmie.",
+  show_all_n: "Pokaż wszystkie · {n}",
+  security_only: "Tylko czujniki bezpieczeństwa",
   groups: "Grupy czujników",
   groups_hint: "Wyzwala tylko, gdy kilka czujników grupy wykryje w oknie czasowym.",
   new_group: "Nowa grupa",

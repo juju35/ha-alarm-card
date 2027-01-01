@@ -129,6 +129,8 @@ export default {
   add_sensors_hint: "Entity, ktoré alarm ešte nepoužíva.",
   add_n: "Pridať ({n})",
   no_candidates: "Všetky senzory už sú v alarme.",
+  show_all_n: "Zobraziť všetky · {n}",
+  security_only: "Len bezpečnostné senzory",
   groups: "Skupiny senzorov",
   groups_hint: "Spustí sa len vtedy, keď viac senzorov skupiny zachytí v časovom okne.",
   new_group: "Nová skupina",

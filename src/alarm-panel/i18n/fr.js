@@ -129,6 +129,8 @@ export default {
   add_sensors_hint: "Entités pas encore utilisées par l'alarme.",
   add_n: "Ajouter ({n})",
   no_candidates: "Tous les capteurs sont déjà dans l'alarme.",
+  show_all_n: "Tout afficher · {n}",
+  security_only: "Capteurs de sécurité seulement",
   groups: "Groupes de capteurs",
   groups_hint: "Déclenche seulement si plusieurs capteurs du groupe détectent dans la fenêtre de temps.",
   new_group: "Nouveau groupe",

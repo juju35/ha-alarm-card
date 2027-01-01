@@ -129,6 +129,8 @@ export default {
   add_sensors_hint: "A riasztó által még nem használt entitások.",
   add_n: "Hozzáadás ({n})",
   no_candidates: "Minden érzékelő már a riasztóban van.",
+  show_all_n: "Összes megjelenítése · {n}",
+  security_only: "Csak biztonsági érzékelők",
   groups: "Érzékelőcsoportok",
   groups_hint: "Csak akkor riaszt, ha a csoport több érzékelője észlel az időablakon belül.",
   new_group: "Új csoport",
