@@ -129,6 +129,8 @@ export default {
   add_sensors_hint: "Enheder, som alarmen endnu ikke bruger.",
   add_n: "Tilføj ({n})",
   no_candidates: "Alle sensorer er allerede i alarmen.",
+  show_all_n: "Vis alle · {n}",
+  security_only: "Kun sikkerhedssensorer",
   groups: "Sensorgrupper",
   groups_hint: "Udløser kun, når flere sensorer i gruppen registrerer inden for tidsvinduet.",
   new_group: "Ny gruppe",

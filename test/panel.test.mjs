@@ -132,6 +132,34 @@ test("a mode's delays saved keep the other modes and the delays left empty in Al
   await page.close();
 });
 
+test("adding sensors: those of an alarm first, by type; the others with Show all or a search (Sensors)", async (t) => {
+  if (skip) return t.skip(skip);
+  const bs = (friendly_name, device_class) => ({ state: "off", attributes: { friendly_name, device_class }, last_changed: new Date(NOW).toISOString() });
+  const many = Object.fromEntries(Array.from({ length: 70 }, (_, i) => [`binary_sensor.link_${i}`, bs(`Link ${i}`, "connectivity")]));
+  const ov = { ...many, "binary_sensor.attic_leak": bs("Attic leak", "moisture"), "binary_sensor.a_printer": bs("A printer", "problem"), "binary_sensor.corner_shop": bs("Corner shop") };
+  const page = await mount({ tab: "sensors", ov });
+  const names = () => $(page, '[data-a="pick"] .tn').allTextContents();
+  const first = await names();
+  assert.equal(first[0], "Back door");
+  assert.equal(first.at(-1), "Attic leak");
+  assert.ok(!first.some((n) => /Link|printer|shop/.test(n)), first.join());
+  const more = $(page, '[data-a="all-cands"]');
+  assert.match(await more.textContent(), /^Show all · \d+$/);
+  await more.click();
+  const all = await names();
+  assert.deepEqual(all.slice(0, first.length), first);
+  for (const n of ["A printer", "Corner shop", "Link 69"]) assert.ok(all.includes(n), n);
+  // Picked, it stays in sight once the others are put away.
+  await $(page, '[data-a="pick"][data-v="binary_sensor.corner_shop"]').click();
+  await more.click();
+  assert.deepEqual(await names(), [...first, "Corner shop"]);
+  await $(page, "[data-q]").fill("link 6");
+  await page.waitForFunction(() => document.querySelector("alarm-card-panel").shadowRoot.querySelectorAll('[data-a="pick"]').length === 11);
+  assert.equal(await more.count(), 0);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test("a sensor's editor sends every setting, with the one changed (Sensors)", async (t) => {
   if (skip) return t.skip(skip);
   const page = await mount({ tab: "sensors" });

@@ -3,6 +3,7 @@
 ## 2.8.0 - 2027-01-01
 
 ### Features
+- **Alarm panel**, adding sensors: the doors, windows, motion, tamper, smoke, gas and leak sensors come first, by type. The other binary sensors (updates, connections, problems…) are behind a *Show all* button, and a search still finds them. The list no longer stops at 60 sensors.
 - **`animations: false`**: stops everything that moves in one card, its animations and its transitions, and keeps its states and its buttons. In YAML and in the visual editor, for the full card and the mini card. Nothing changes without it, and the reduced motion setting of the system still stops them everywhere.
 
 ## 2.7.3 - 2026-12-30
