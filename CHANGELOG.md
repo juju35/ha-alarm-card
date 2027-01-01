@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.0 - 2027-01-01
+
+### Features
+- **Alarm panel**, adding sensors: the doors, windows, motion, tamper, smoke, gas and leak sensors come first, by type. The other binary sensors (updates, connections, problems…) are behind a *Show all* button, and a search still finds them. The list no longer stops at 60 sensors.
+
 ## 2.7.3 - 2026-12-30
 
 ### Fixes

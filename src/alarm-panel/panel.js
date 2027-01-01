@@ -1,6 +1,6 @@
 // ── End of the folded top bar ──
 import { PANEL_VERSION } from "./header.js";
-import { ACTION_DOMAINS, ALARM_MODES, CONTENT_TABS, EVENTS, MODE_CLASS, MODE_SERVICE, PANEL_TABS, PI, SENSOR_TYPES, SETTINGS_KEY, TL_COLOR, TL_KEY, TL_SPANS, TYPE_COLOR, guessType, isOpenState, pesc, picon } from "./core.js";
+import { ACTION_DOMAINS, ALARM_MODES, CONTENT_TABS, EVENTS, MODE_CLASS, MODE_SERVICE, PANEL_TABS, PI, SENSOR_TYPES, SETTINGS_KEY, TL_COLOR, TL_KEY, TL_SPANS, TYPE_COLOR, guessType, isOpenState, isSecurityClass, pesc, picon } from "./core.js";
 import { alarmPanelFold } from "./fold.js";
 import { ALARM_PHONE_CSS, alarmPanelPhoneWatch } from "./phone.js";
 import { PANEL_STRINGS } from "./i18n/panel-strings.js";
@@ -44,6 +44,7 @@ export class AlarmCardPanel extends HTMLElement {
     this._areaSel = null;
     this._query = "";
     this._picked = new Set();
+    this._allCands = false;
     this._toast = "";
     this._popup = null;
     this._tab = this._tabFromUrl();
@@ -228,6 +229,7 @@ export class AlarmCardPanel extends HTMLElement {
     this._draft = {};
     this._query = "";
     this._picked.clear();
+    this._allCands = false;
     const base = location.pathname.split("/")[1] || "alarm-panel";
     try {
       history.replaceState(history.state, "", `/${base}/${tab}`);
@@ -464,6 +466,10 @@ export class AlarmCardPanel extends HTMLElement {
     }
     if (a === "pick") {
       this._picked.has(v) ? this._picked.delete(v) : this._picked.add(v);
+      return this._renderPage();
+    }
+    if (a === "all-cands") {
+      this._allCands = !this._allCands;
       return this._renderPage();
     }
     const handler = this[`_act_${a.replace(/-/g, "_")}`];
@@ -1546,13 +1552,18 @@ export class AlarmCardPanel extends HTMLElement {
         });
       })
       .join("");
-    // Candidates: binary sensors (and a few other open/closed entities) not in the alarm yet.
+    // Candidates: the binary sensors not in the alarm yet, those of an alarm first. The others (updates, connections…)
+    // come with Show all; a search looks through them all, and a picked one stays in sight.
     const used = new Set(Object.keys(this._d.sensors));
-    const cands = Object.keys(this._hass.states)
-      .filter((id) => id.startsWith("binary_sensor.") && !used.has(id) && match(id))
-      .sort((a, b) => this._name(a).localeCompare(this._name(b)));
-    const candTiles = cands
-      .slice(0, 60)
+    const classOf = (id) => this._hass.states[id]?.attributes?.device_class;
+    const byName = (a, b) => this._name(a).localeCompare(this._name(b));
+    const cands = Object.keys(this._hass.states).filter((id) => id.startsWith("binary_sensor.") && !used.has(id) && match(id));
+    const security = cands
+      .filter((id) => isSecurityClass(classOf(id)))
+      .sort((a, b) => SENSOR_TYPES.indexOf(guessType(classOf(a))) - SENSOR_TYPES.indexOf(guessType(classOf(b))) || byName(a, b));
+    const others = cands.filter((id) => !isSecurityClass(classOf(id))).sort(byName);
+    const shownOthers = q || this._allCands ? others : others.filter((id) => this._picked.has(id));
+    const candTiles = [...security, ...shownOthers]
       .map((eid) => {
         const type = guessType(this._hass.states[eid]?.attributes?.device_class);
         const on = this._picked.has(eid);
@@ -1561,6 +1572,10 @@ export class AlarmCardPanel extends HTMLElement {
         }">${picon(PI[type])}</div><div class="tx"><div class="tn">${pesc(this._name(eid))}</div><div class="ts muted">${pesc(eid)}</div></div></div></div>`;
       })
       .join("");
+    const moreCands =
+      others.length && !q
+        ? this._btns(this._btn(this._allCands ? this._t("security_only") : this._t("show_all_n", { n: cands.length }), "all-cands"))
+        : "";
     const addHead = `<div class="hgroup">${
       areaOpts.length > 1
         ? `<span data-id="add-sensors"><select class="sel" data-f="area" aria-label="${pesc(this._t("area"))}">${areaOpts
@@ -1577,7 +1592,7 @@ export class AlarmCardPanel extends HTMLElement {
     )}"></label></div>
       <div class="grid">
         ${this._box(`${this._t("sensors")} · ${sensors.length}`, sensors.length ? `<div class="list">${tiles}</div>` : `<p class="hint">${pesc(this._t("no_sensors"))}</p>`, { wide: true })}
-        ${this._box(this._t("add_sensors"), cands.length ? `<div class="list">${candTiles}</div>` : `<p class="hint">${pesc(this._t("no_candidates"))}</p>`, {
+        ${this._box(this._t("add_sensors"), cands.length ? `<div class="list">${candTiles}</div>${moreCands}` : `<p class="hint">${pesc(this._t("no_candidates"))}</p>`, {
           head: addHead,
           hint: this._t("add_sensors_hint"),
         })}

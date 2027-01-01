@@ -133,6 +133,8 @@ export default {
   add_sensors_hint: "Entities not used by the alarm yet.",
   add_n: "Add ({n})",
   no_candidates: "Every sensor is already in the alarm.",
+  show_all_n: "Show all · {n}",
+  security_only: "Security sensors only",
   groups: "Sensor groups",
   groups_hint: "Triggers only when several sensors of the group detect within the time window.",
   new_group: "New group",

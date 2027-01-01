@@ -129,6 +129,8 @@ export default {
   add_sensors_hint: "Entiteti koje alarm još ne koristi.",
   add_n: "Dodaj ({n})",
   no_candidates: "Svi senzori su već u alarmu.",
+  show_all_n: "Prikaži sve · {n}",
+  security_only: "Samo bezbednosni senzori",
   groups: "Grupe senzora",
   groups_hint: "Aktivira se samo ako više senzora grupe otkrije u vremenskom prozoru.",
   new_group: "Nova grupa",

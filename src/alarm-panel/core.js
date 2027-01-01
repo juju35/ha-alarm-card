@@ -60,3 +60,5 @@ export const guessType = (dc) => {
   if (["smoke", "gas", "moisture", "carbon_monoxide", "heat", "safety", "problem", "cold"].includes(dc)) return "environmental";
   return "other";
 };
+// What an alarm watches. A device in trouble or a cold room is no alarm sensor: proposed with the others, on request.
+export const isSecurityClass = (dc) => guessType(dc) !== "other" && !["problem", "cold"].includes(dc);

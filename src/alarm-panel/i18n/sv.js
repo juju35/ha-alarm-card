@@ -129,6 +129,8 @@ export default {
   add_sensors_hint: "Entiteter som larmet inte använder ännu.",
   add_n: "Lägg till ({n})",
   no_candidates: "Alla sensorer finns redan i larmet.",
+  show_all_n: "Visa alla · {n}",
+  security_only: "Endast säkerhetssensorer",
   groups: "Sensorgrupper",
   groups_hint: "Utlöser bara när flera sensorer i gruppen detekterar inom tidsfönstret.",
   new_group: "Ny grupp",

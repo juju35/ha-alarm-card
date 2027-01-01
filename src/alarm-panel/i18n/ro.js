@@ -129,6 +129,8 @@ export default {
   add_sensors_hint: "Entități încă nefolosite de alarmă.",
   add_n: "Adaugă ({n})",
   no_candidates: "Toți senzorii sunt deja în alarmă.",
+  show_all_n: "Afișează tot · {n}",
+  security_only: "Doar senzorii de securitate",
   groups: "Grupuri de senzori",
   groups_hint: "Declanșează doar dacă mai mulți senzori ai grupului detectează în fereastra de timp.",
   new_group: "Grup nou",

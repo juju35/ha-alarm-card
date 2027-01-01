@@ -129,6 +129,8 @@ export default {
   add_sensors_hint: "Entità non ancora usate dall'allarme.",
   add_n: "Aggiungi ({n})",
   no_candidates: "Tutti i sensori sono già nell'allarme.",
+  show_all_n: "Mostra tutto · {n}",
+  security_only: "Solo sensori di sicurezza",
   groups: "Gruppi di sensori",
   groups_hint: "Scatta solo se più sensori del gruppo rilevano nella finestra di tempo.",
   new_group: "Nuovo gruppo",

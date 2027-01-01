@@ -129,6 +129,8 @@ export default {
   add_sensors_hint: "Entiteiten die het alarm nog niet gebruikt.",
   add_n: "Toevoegen ({n})",
   no_candidates: "Alle sensoren zitten al in het alarm.",
+  show_all_n: "Alles tonen · {n}",
+  security_only: "Alleen beveiligingssensoren",
   groups: "Sensorgroepen",
   groups_hint: "Gaat alleen af als meerdere sensoren van de groep binnen het tijdvenster detecteren.",
   new_group: "Nieuwe groep",
